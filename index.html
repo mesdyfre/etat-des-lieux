@@ -146,6 +146,22 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 .qte-add{flex:none; height:36px; padding:0 8px; border:none; background:none; color:var(--ink-3); font-size:12.5px; font-weight:700; border-radius:10px;}
 .qte-add:active{background:var(--fill);}
 .manq{display:inline-block; margin:8px 0 0 6px; font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-soft); border-radius:8px; padding:4px 9px;}
+#lockBar{display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:760px; margin:0 auto; padding:0 14px 10px; font-size:13px; font-weight:600; color:var(--sortie);}
+#lockBar span{display:inline-flex; align-items:center; gap:6px;}
+.req{display:flex; gap:8px; align-items:flex-start; padding:6px 2px; font-size:14px;}
+.req .ic{margin-top:2px;}
+.req.ok .ic{color:var(--bon);}
+.req.ko{color:var(--danger); font-weight:600;}
+.coloc{background:var(--fill); border-radius:14px; padding:12px; margin-top:12px;}
+.coloc input{background:#fff;}
+.coloc .l1{display:flex; gap:6px; align-items:center;}
+.coloc .l1 input{flex:1; font-weight:600;}
+#annot{position:fixed; inset:0; z-index:62; background:#0a0e14; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:14px;}
+#anCv{max-width:100%; max-height:70vh; border-radius:10px; touch-action:none;}
+.an-tip{color:#cbd5e1; font-size:13px; margin:0;}
+.an-bar{display:flex; gap:8px; flex-wrap:wrap; justify-content:center;}
+#annot .btn{background:#fff;}
+#annot .btn.primary{background:var(--accent);}
 .thumbs{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
 .thumbs img{width:62px; height:62px; object-fit:cover; border-radius:10px; cursor:pointer;}
 .thumbs.entree{margin-top:6px;}
@@ -203,7 +219,7 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 @media print{
   @page{size:A4; margin:11mm;}
   body{background:#fff;}
-  #app,#head,#topbar,#tabs,#rooms,#bottombar,#toast,#lightbox,#sheet{display:none!important;}
+  #app,#head,#topbar,#tabs,#rooms,#bottombar,#toast,#lightbox,#annot,#sheet{display:none!important;}
   #report{display:block; font-family:Georgia,"Times New Roman",serif; color:#111; font-size:10.5px; line-height:1.35;}
 }
 #report h1{font-size:16px; text-align:center; letter-spacing:.04em; margin:0 0 2px; text-transform:uppercase;}
@@ -256,6 +272,7 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
     </div>
   </div>
   <nav id="rooms" class="hidden" aria-label="Pièces"></nav>
+  <div id="lockBar" class="hidden"><span data-ic="lock">Signé · modifications verrouillées</span><button class="btn sm" data-act="unlock">Modifier</button></div>
 </header>
 
 <main id="app"></main>
@@ -275,9 +292,20 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 <div id="toast"></div>
 <div id="lightbox" class="hidden">
   <img id="lbImg" alt="Photo">
-  <div style="display:flex; gap:10px;">
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+    <button class="btn" id="lbAnnot" data-act="annot" data-ic="edit">Annoter</button>
     <button class="btn danger" id="lbDel" data-act="lb-del" data-ic="trash">Supprimer</button>
     <button class="btn" data-act="lb-close">Fermer</button>
+  </div>
+</div>
+
+<div id="annot" class="hidden">
+  <canvas id="anCv"></canvas>
+  <p class="an-tip">Entoure le défaut au doigt.</p>
+  <div class="an-bar">
+    <button class="btn" data-act="an-undo">Effacer le dernier trait</button>
+    <button class="btn" data-act="an-cancel">Fermer</button>
+    <button class="btn primary" data-act="an-save" data-ic="check">Enregistrer</button>
   </div>
 </div>
 
@@ -329,6 +357,10 @@ const ICONS = {
   entree:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
   sortie:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   note:'<path d="M4 5h16v11H9l-5 4z"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4v.2"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 };
 const ic = (n, s=18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };   // date locale, pas UTC
@@ -508,6 +540,36 @@ const toQ = v => { const n=parseInt(v,10); return Number.isFinite(n) && n>=0 ? M
 const manque = it => hasQ(it.qteEntree) && hasQ(it.qteSortie) && it.qteSortie<it.qteEntree ? it.qteEntree-it.qteSortie : 0;
 const manqueTxt = it => { const m=manque(it); return m ? `${m} manquant${m>1?"s":""}` : ""; };
 // Ancienne saisie : la quantité était écrite au début du nom (« 6 Fourchette »). On la sépare du nom.
+// parties : le locataire principal reste dans state.locataire, les autres dans state.coLocataires (chacun signe)
+const coLocs = st => (st||state).coLocataires || [];
+const sigKeys = () => ["bailleur", "locataire", ...coLocs().map(c=>"co:"+c.id)];
+function sigGet(key){ if(key.startsWith("co:")){ const c=coLocs().find(x=>x.id===key.slice(3)); return c ? c.sig : null; } return state.sig[key]; }
+function sigSet(key, v){ if(key.startsWith("co:")){ const c=coLocs().find(x=>x.id===key.slice(3)); if(c) c.sig=v; } else state.sig[key]=v; }
+const allSigs = st => [st.sig && st.sig.bailleur, st.sig && st.sig.locataire, ...(st.coLocataires||[]).map(c=>c.sig)];
+// dès qu'une signature est posée, le document ne doit plus changer
+const isLocked = () => !!state && allSigs(state).some(Boolean);
+// visite en cours de bail : même comparaison qu'une sortie, sans restitution des clés ni dépôt de garantie
+const modeLabel = st => st.mode==="entree" ? "Entrée" : (st.inter ? "Visite" : "Sortie");
+// équipements minimum d'un logement meublé (décret n° 2015-981 du 31 juillet 2015), cherchés dans les noms de l'inventaire
+const MEUBLE_REQ = [
+  ["Literie avec couette ou couverture", [/\blits?\b|matelas|literie|convertible|clic.?clac|sommier/, /couette|couverture/]],
+  ["Occultation des fenêtres des chambres (volets, rideaux, stores)", [/volet|rideau|store|occult/]],
+  ["Plaques de cuisson", [/plaque|cuisson|gaziniere|cuisiniere/]],
+  ["Four ou four à micro-ondes", [/\bfour\b|micro.?ondes?/]],
+  ["Réfrigérateur avec congélateur ou compartiment à −6 °C", [/refrigerateur|frigo|congelateur/]],
+  ["Vaisselle pour les repas", [/assiette|verre|fourchette|couvert|vaisselle|\bbols?\b|tasse/]],
+  ["Ustensiles de cuisine", [/casserole|poele|ustensile|faitout|louche|spatule|saladier/]],
+  ["Table et sièges", [/\btables?\b/, /chaise|siege|tabouret|fauteuil|banc|canape/]],
+  ["Étagères de rangement", [/etagere|rangement|armoire|placard|penderie|commode|dressing|meuble (bas|haut|colonne)/]],
+  ["Luminaires", [/luminaire|lampe|eclairage|suspension|plafonnier|applique/]],
+  ["Matériel d'entretien ménager", [/balai|aspirateur|serpilliere|seau|entretien/]],
+];
+const plain = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+function meubleCheck(){
+  const k=fieldQte();
+  const txt = allItems().filter(it=>it[k]!==0).map(it=>plain(it.nom+" "+it.desc)).join(" \n ");
+  return MEUBLE_REQ.map(([lab,res])=>({ lab, ok:res.every(r=>r.test(txt)) }));
+}
 function splitQte(nom){
   const m=/^(-\s*)?(\d{1,3})\s+(\S.*)$/.exec(String(nom||"").trim());      // « 6 Fourchette » ou « - 4 Coussin »
   return m ? { q:+m[2], nom:(m[1]?"- ":"")+m[3].charAt(0).toUpperCase()+m[3].slice(1) } : null;
@@ -559,7 +621,7 @@ async function persist(st, ids, syncLg){
   light._n = items.length; light._f = items.filter(it=>it[k]).length;
   light._ph = (st.photosGen||[]).length + items.reduce((a,it)=>a+(it.photos||[]).length,0) + st.compteurs.reduce((a,c)=>a+(c.photos||[]).length,0);
   const lg = syncLg && st.logementId
-    ? { id:st.logementId, nom:st.bien, adresse:st.adresse, lieu:st.lieu, typeLogement:st.typeLogement, proprio:{...st.proprio}, tpl:tplFrom(st), maj:st.maj }
+    ? { id:st.logementId, nom:st.bien, adresse:st.adresse, lieu:st.lieu, typeLogement:st.typeLogement, proprio:{...st.proprio}, mandataire:{...(st.mandataire||{})}, tpl:tplFrom(st), maj:st.maj }
     : null;
   await dbSave(light, news, keep, lg);
   added.forEach((id,data)=>ids.set(data,id));
@@ -595,6 +657,9 @@ function normalizeEDL(d){
         } else it.qteEntree=toQ(it.qteEntree);
         it.qteSortie = it.qteSortie===undefined ? "" : toQ(it.qteSortie); }); }); });
   d.photosGen=d.photosGen||[]; d.sig=Object.assign({bailleur:null,locataire:null}, d.sig); d.restitCles=d.restitCles||{};
+  d.mandataire = Object.assign({nom:"",adresse:""}, d.mandataire);
+  d.coLocataires = (Array.isArray(d.coLocataires) ? d.coLocataires : []).map(c=>Object.assign({id:uid(), nom:"", email:"", tel:"", sig:null}, c));
+  d.inter = d.mode==="sortie" && !!d.inter;
   ["bien","adresse","date","lieu","refEntree","notes","reserves","restitDate","adresseRestit"].forEach(k=>{ if(d[k]==null) d[k]=""; });
   return d;
 }
@@ -603,6 +668,7 @@ function edlFromLogement(lg, mode){
   const st=newEDL(mode, lg.typeLogement||"meuble");
   st.logementId=lg.id; st.bien=lg.nom||st.bien; st.adresse=lg.adresse||""; st.lieu=lg.lieu||"";
   Object.assign(st.proprio, lg.proprio);
+  if(lg.mandataire) st.mandataire={ nom:"", adresse:"", ...lg.mandataire };
   if(lg.tpl){
     st.compteurs=(lg.tpl.compteurs||[]).map(c=>({ id:uid(), nom:c.nom||"", infos:c.infos||"", releveEntree:"", releveSortie:"", photos:[] }));
     st.sections=(lg.tpl.sections||[]).map(s=>({ id:uid(), titre:s.titre||"", groupes:(s.groupes||[]).map(g=>({ id:uid(), titre:g.titre||"", meuble:!!g.meuble, items:(g.items||[]).map(i=>{
@@ -631,7 +697,7 @@ async function goHome(){ await flushSave(); renderHome(); }
 function renderHome(){
   state=null; photoIds=new Map(); tab="inventaire"; dirty=false; editing=false;
   try{ sessionStorage.removeItem(OPEN_KEY); sessionStorage.removeItem(SEC_KEY); }catch(e){}
-  $("#tabs").classList.add("hidden"); $("#rooms").classList.add("hidden"); $("#bottombar").classList.add("hidden");
+  $("#tabs").classList.add("hidden"); $("#rooms").classList.add("hidden"); $("#bottombar").classList.add("hidden"); $("#lockBar").classList.add("hidden");
   $("#btnBack").classList.add("hidden"); $("#tbMode").classList.add("hidden");
   $("#tbTitle").textContent="État des lieux"; $("#tbSub").textContent="";
   $("#app").className="";
@@ -682,10 +748,10 @@ function lgHTML(l, list){
 }
 function edlRowHTML(r){
   const entree=r.mode==="entree";
-  const signe = r.sig && r.sig.bailleur && r.sig.locataire;
+  const signe = r.sig && r.sig.bailleur && r.sig.locataire && (r.coLocataires||[]).every(c=>c.sig);
   const pct = r._n ? Math.round((r._f||0)/r._n*100) : 0;
   return `<div class="edl-row" data-act="open" data-id="${esc(r.id)}">
-    <span class="tag ${entree?"":"sortie"}">${entree?"Entrée":"Sortie"}</span>
+    <span class="tag ${entree?"":"sortie"}">${modeLabel(r)}</span>
     <div class="er-main"><b>${r.date?frDate(r.date):"Sans date"}</b>${r.locataire&&r.locataire.nom?" · "+esc(r.locataire.nom):""}
       <div class="mini ${pct===100?"full":""}"><i style="width:${pct}%"></i></div>
       <span class="muted" style="font-size:12px;">${r._f||0}/${r._n||0} éléments${r._ph?` · ${r._ph} photo${r._ph>1?"s":""}`:""}${signe?" · signé":""}</span></div>
@@ -718,12 +784,13 @@ function closeSheet(){ $("#sheet").classList.add("hidden"); $("#shBody").innerHT
 /* ---------- logements ---------- */
 const findLg = id => home.lgs.find(l=>l.id===id);
 const edlsOf = id => home.edls.filter(e=>e.logementId===id);
-function lgForm(l){
-  const isNew=!l;
+function lgForm(l, copie){
+  const isNew=!l || !!copie;
   l = l || { id:"l"+gid(), nom:"", adresse:"", lieu:"", typeLogement:"meuble", proprio:{} };
   const p=l.proprio||{};
   sheet(isNew?"Ajouter un logement":"Modifier le logement",
-    isNew?"L'inventaire type est proposé au premier état des lieux ; l'app retient ensuite celui de ce logement.":"",
+    copie ? "Copie avec le même inventaire type et le même propriétaire. Change la désignation et l'adresse."
+      : isNew ? "L'inventaire type est proposé au premier état des lieux ; l'app retient ensuite celui de ce logement." : "",
     [{ label:"Enregistrer", cls:"primary", keep:true, fn: async()=>{
       const v=id=>$("#"+id).value.trim();
       if(!v("lgNom") && !v("lgAdr")){ toast("Indique au moins une désignation ou une adresse."); return; }
@@ -747,6 +814,9 @@ function lgMore(id){
   const list=edlsOf(id);
   sheet(l.nom||"Logement", oneLine(l.adresse), [
     { label:"Modifier le logement", icon:"edit", fn:()=>lgForm(l) },
+    { label:"Visite intermédiaire (en cours de bail)", icon:"eye", fn:()=>lgSortie(id, true) },
+    { label:"Dupliquer le logement", icon:"copy", fn:()=>lgForm({ ...clone(l), id:"l"+gid(), nom:(l.nom||"Logement")+" (copie)" }, true) },
+    { label:"Reprendre l'inventaire d'un autre logement", icon:"download", fn:()=>lgCopyTpl(l) },
     { label:"Supprimer le logement", cls:"danger", icon:"trash", fn: async()=>{
       const n=list.length;
       if(!confirm(`Supprimer « ${l.nom||"ce logement"} » de ce téléphone${n?` avec ses ${n} état(s) des lieux et leurs photos`:""} ?${n?"\n\nVérifie d'abord que leurs sauvegardes sont bien sur Drive.":""}`)) return;
@@ -755,36 +825,47 @@ function lgMore(id){
     } },
   ]);
 }
-function lgSortie(id){
+// Remplace l'inventaire type d'un logement par celui d'un autre (les états des lieux déjà faits ne changent pas).
+function lgCopyTpl(l){
+  const src=home.lgs.filter(x=>x.id!==l.id && x.tpl && (x.tpl.sections||[]).length);
+  if(!src.length){ toast("Aucun autre logement n'a encore d'inventaire enregistré."); return; }
+  sheet("Reprendre l'inventaire de…", `L'inventaire type de « ${l.nom||"ce logement"} » sera remplacé pour ses prochains états des lieux. Ceux déjà enregistrés ne changent pas.`,
+    src.map(x=>({ label:x.nom||oneLine(x.adresse)||"Logement", icon:"home", fn: async()=>{
+      try{ await dbPutLg({ ...l, tpl:clone(x.tpl), maj:Date.now() }); }catch(e){ warnSave(); return; }
+      refreshHome(); toast("Inventaire repris.");
+    } })));
+}
+function lgSortie(id, inter){
   const l=findLg(id); if(!l) return;
   const ent=edlsOf(id).filter(e=>e.mode==="entree").sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.maj||0)-(a.maj||0));
-  if(ent.length===1){ sortieFrom(ent[0].id); return; }
+  if(ent.length===1){ sortieFrom(ent[0].id, inter); return; }
   if(ent.length>1){
-    sheet("Sortie : à partir de quelle entrée ?", "", ent.map(e=>({ label:`Entrée du ${e.date?frDate(e.date):"…"}${e.locataire&&e.locataire.nom?" — "+e.locataire.nom:""}`, fn:()=>sortieFrom(e.id) })));
+    sheet((inter?"Visite":"Sortie")+" : à partir de quelle entrée ?", "", ent.map(e=>({ label:`Entrée du ${e.date?frDate(e.date):"…"}${e.locataire&&e.locataire.nom?" — "+e.locataire.nom:""}`, fn:()=>sortieFrom(e.id, inter) })));
     return;
   }
   sheet("Aucune entrée enregistrée", "Pour un comparatif, ouvre d'abord la sauvegarde de l'état des lieux d'entrée de ce logement. Sinon, tu peux faire une sortie sans comparatif.",
-    [{ label:"Sortie sans comparatif", fn:()=>openState(edlFromLogement(l,"sortie"), new Map(), true) }]);
+    [{ label:inter?"Visite sans comparatif":"Sortie sans comparatif", fn:()=>{ const st=edlFromLogement(l,"sortie"); st.inter=!!inter; openState(st, new Map(), true); } }]);
 }
 
 /* ---------- états des lieux enregistrés ---------- */
 async function openById(id){
   try{ const {st,ids}=await loadEDL(id); openState(st, ids, false); }catch(e){ toast("Dossier illisible."); }
 }
-async function sortieFrom(id){
+async function sortieFrom(id, inter){
   try{
     const {st}=await loadEDL(id);
-    const d=convertToSortie(st); d.id="e"+gid();
+    const d=convertToSortie(st); d.id="e"+gid(); d.inter=!!inter;
     openState(d, new Map(), true);
-    toast("Sortie préparée : états et photos d'entrée repris pour comparer.");
+    toast((inter?"Visite":"Sortie")+" préparée : états et photos d'entrée repris pour comparer.");
   }catch(e){ toast("Dossier illisible."); }
 }
 function edlMore(id){
   const r=home.edls.find(e=>e.id===id); if(!r) return;
-  const lab=`${r.mode==="entree"?"Entrée":"Sortie"} du ${r.date?frDate(r.date):"…"}`;
+  const lab=`${modeLabel(r)} du ${r.date?frDate(r.date):"…"}`;
   const withEDL = fn => async()=>{ try{ const {st}=await loadEDL(id); fn(st); }catch(e){ toast("Dossier illisible."); } };
   const acts=[];
   if(r.mode==="entree") acts.push({ label:"Préparer la sortie (comparatif)", cls:"primary", icon:"sortie", fn:()=>sortieFrom(id) });
+  if(r.mode==="entree") acts.push({ label:"Préparer une visite intermédiaire", icon:"eye", fn:()=>sortieFrom(id, true) });
   acts.push({ label:"Sauvegarder sur Drive", icon:"cloud", fn:withEDL(shareEDL) });
   acts.push({ label:"Enregistrer le fichier sur cet appareil", icon:"download", fn:withEDL(exportJSON) });
   acts.push({ label:"Supprimer cet état des lieux", cls:"danger", icon:"trash", fn: async()=>{
@@ -804,7 +885,7 @@ function openEditor(){
   $("#tabs").classList.remove("hidden"); $("#bottombar").classList.remove("hidden");
   $("#btnBack").classList.remove("hidden");
   const m=$("#tbMode"); m.classList.remove("hidden");
-  m.textContent = state.mode==="entree" ? "Entrée" : "Sortie";
+  m.textContent = modeLabel(state);
   m.classList.toggle("sortie", state.mode==="sortie");
   $("#tbTitle").textContent = firstLine(state.bien) || "État des lieux";
   $("#tbSub").textContent = firstLine(state.adresse) || (state.typeLogement==="vide" ? "Location vide" : "Location meublée");
@@ -819,7 +900,15 @@ function renderTab(){
   if(tab==="infos") renderInfos();
   else if(tab==="inventaire") renderInventaire();
   else renderCloture();
-  updateProgress(); setHeadH();
+  updateProgress(); updateLock();
+}
+function updateLock(){ $("#lockBar").classList.toggle("hidden", !isLocked()); setHeadH(); }
+function lockSheet(){
+  sheet("État des lieux signé", "Il est verrouillé pour que le document signé ne change plus. Pour le modifier, les signatures sont effacées et chacun devra signer à nouveau.",
+    [{ label:"Effacer les signatures et modifier", cls:"danger", icon:"edit", fn:()=>{
+      state.sig.bailleur=null; state.sig.locataire=null; coLocs().forEach(c=>{ c.sig=null; });
+      scheduleSave(); renderTab(); toast("Signatures effacées : tu peux modifier.");
+    } }]);
 }
 
 /* ---------- onglet Infos ---------- */
@@ -844,6 +933,8 @@ function renderInfos(){
       <div><label class="fl">Email</label><input type="email" data-path="proprio.email" value="${esc(s.proprio.email)}"></div>
       <div><label class="fl">Téléphone</label><input type="tel" data-path="proprio.tel" value="${esc(s.proprio.tel)}"></div>
     </div>
+    <label class="fl">Représenté par (facultatif)</label><input type="text" data-path="mandataire.nom" value="${esc(s.mandataire.nom)}" placeholder="Si une autre personne fait l'état des lieux">
+    <label class="fl">Adresse du représentant</label><textarea data-path="mandataire.adresse" rows="2" placeholder="À remplir seulement s'il y a un représentant">${esc(s.mandataire.adresse)}</textarea>
   </div>
   <div class="card">
     <h3>Locataire</h3>
@@ -852,6 +943,18 @@ function renderInfos(){
       <div><label class="fl">Email</label><input type="email" data-path="locataire.email" value="${esc(s.locataire.email)}"></div>
       <div><label class="fl">Téléphone</label><input type="tel" data-path="locataire.tel" value="${esc(s.locataire.tel)}"></div>
     </div>
+    ${coLocs().map(c=>`
+    <div class="coloc">
+      <div class="l1">
+        <input type="text" data-coid="${c.id}" data-cofield="nom" value="${esc(c.nom)}" placeholder="Autre locataire : M. / Mme …">
+        <button class="icon-btn" data-act="del-coloc" data-id="${c.id}" aria-label="Retirer ce locataire">${ic("trash")}</button>
+      </div>
+      <div class="row2" style="margin-top:8px;">
+        <input type="email" data-coid="${c.id}" data-cofield="email" value="${esc(c.email)}" placeholder="Email">
+        <input type="tel" data-coid="${c.id}" data-cofield="tel" value="${esc(c.tel)}" placeholder="Téléphone">
+      </div>
+    </div>`).join("")}
+    <button class="add-line" data-act="add-coloc" style="margin-top:12px;">${ic("plus",16)} Ajouter un locataire</button>
   </div>
   <div class="card">
     <h3>Compteurs</h3>
@@ -863,7 +966,7 @@ function renderInfos(){
           <button class="icon-btn" data-act="del-compteur" data-id="${c.id}" aria-label="Supprimer">${ic("trash")}</button>
         </div>
         <label class="fl">Relevé entrée</label><input type="text" data-cid="${c.id}" data-cfield="releveEntree" value="${esc(c.releveEntree)}" placeholder="Index : … kWh">
-        ${sortie?`<label class="fl">Relevé sortie</label><input type="text" data-cid="${c.id}" data-cfield="releveSortie" value="${esc(c.releveSortie)}" placeholder="Index : … kWh">`:""}
+        ${sortie?`<label class="fl">${s.inter?"Relevé du jour":"Relevé sortie"}</label><input type="text" data-cid="${c.id}" data-cfield="releveSortie" value="${esc(c.releveSortie)}" placeholder="Index : … kWh">`:""}
         <label class="fl">Informations</label><textarea data-cid="${c.id}" data-cfield="infos" rows="2" placeholder="Type, emplacement, PRM…">${esc(c.infos)}</textarea>
         ${sortie&&(c.photosEntree||[]).length?`<div class="lab-mini">Photos à l'entrée</div><div class="thumbs entree">${c.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbce" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}
         ${(c.photos||[]).length?`<div class="thumbs">${c.photos.map((p,i)=>`<img src="${p}" data-act="lbc" data-id="${c.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
@@ -990,7 +1093,7 @@ function renderCloture(){
     <h3>Réserves du locataire</h3>
     <textarea data-path="reserves" rows="3" placeholder="Réserves éventuelles…">${esc(s.reserves)}</textarea>
   </div>
-  ${sortie?`
+  ${sortie && !s.inter?`
   <div class="card">
     <h3>Restitution des clés</h3>
     ${cleItems.map(it=>`<label class="check-line"><input type="checkbox" data-restit="${it.id}" ${s.restitCles[it.id]?"checked":""}> <span>${esc(it.nom)}${qteCle(it)}${it.desc?` <span class="muted">(${esc(it.desc)})</span>`:""}</span></label>`).join("")}
@@ -1001,6 +1104,14 @@ function renderCloture(){
     <h3>Adresse du locataire pour restitution du dépôt de garantie</h3>
     <textarea data-path="adresseRestit" rows="2" placeholder="Nouvelle adresse…">${esc(s.adresseRestit)}</textarea>
   </div>`:""}
+  ${s.typeLogement!=="vide" ? (()=>{ const chk=meubleCheck(), ko=chk.filter(c=>!c.ok).length; return `
+  <div class="card">
+    <h3>Équipements obligatoires du meublé</h3>
+    <p class="muted" style="margin:0 0 6px;">${ko
+      ? `${ko} sur ${chk.length} non repéré${ko>1?"s":""} dans l'inventaire. À vérifier : l'élément peut simplement porter un autre nom.`
+      : `Les ${chk.length} équipements exigés par le décret du 31 juillet 2015 sont repérés dans l'inventaire.`}</p>
+    ${chk.map(c=>`<div class="req ${c.ok?"ok":"ko"}">${ic(c.ok?"check":"alert",16)}<span>${esc(c.lab)}</span></div>`).join("")}
+  </div>`; })() : ""}
   <div class="card">
     <h3>Vues générales (photos)</h3>
     <p class="muted">Vues d'ensemble des pièces, ajoutées à la fin du rapport.</p>
@@ -1010,49 +1121,46 @@ function renderCloture(){
   <div class="card">
     <h3>Signatures sur place</h3>
     <p class="muted">Signer au doigt ou au stylet. La mention « lu et approuvé » figure sur le rapport.</p>
-    <label class="fl">Le bailleur — ${esc(s.proprio.nom)}</label>
-    <div class="sig-wrap">
-      <div class="sig-head"><span>Signature bailleur</span><button class="btn sm" data-act="sig-clear" data-id="bailleur">Effacer</button></div>
-      <canvas id="sig-bailleur"></canvas>
-    </div>
-    <label class="fl">Le locataire — ${esc(s.locataire.nom||"…")}</label>
-    <div class="sig-wrap">
-      <div class="sig-head"><span>Signature locataire</span><button class="btn sm" data-act="sig-clear" data-id="locataire">Effacer</button></div>
-      <canvas id="sig-locataire"></canvas>
-    </div>
-  </div>
-  <div class="card">
+    ${sigPadHTML("bailleur", `Le bailleur — ${s.proprio.nom}${s.mandataire.nom?`, représenté par ${s.mandataire.nom}`:""}`)}
+    ${sigPadHTML("locataire", `Le locataire — ${s.locataire.nom||"…"}`)}
+    ${coLocs().map(c=>sigPadHTML("co:"+c.id, `Le locataire — ${c.nom||"…"}`)).join("")}
+  </div>  <div class="card">
     <h3>Finaliser</h3>
     <button class="btn primary block" data-act="print" style="padding:14px;">${ic("print")} Générer le rapport PDF</button>
     <button class="btn soft block" data-act="share">${ic("cloud")} Sauvegarder sur Drive</button>
     <button class="btn block ghost" data-act="export">${ic("download")} Enregistrer le fichier sur cet appareil</button>
     <p class="muted" style="margin-top:10px;"><b>PDF</b> : « Imprimer » → « Enregistrer au format PDF », puis choisis Google Drive comme emplacement. C'est le document à remettre au locataire.<br><b>Sauvegarde</b> : le fichier complet avec les photos. Il permet de préparer la sortie depuis un autre téléphone, même des années plus tard.</p>
   </div>`;
-  initPad("bailleur"); initPad("locataire");
+  sigKeys().forEach(initPad);
 }
 
 /* ---------- signatures ---------- */
 const pads = {};
+const sigPadHTML = (key, label) => `<label class="fl">${esc(label)}</label>
+    <div class="sig-wrap">
+      <div class="sig-head"><span>Signature</span><button class="btn sm" data-act="sig-clear" data-id="${key}">Effacer</button></div>
+      <canvas id="sig-${key}"></canvas>
+    </div>`;
 function initPad(key){
-  const cv = $("#sig-"+key); if(!cv) return;
+  const cv = document.getElementById("sig-"+key); if(!cv) return;
   const dpr = window.devicePixelRatio||1;
   const w = cv.clientWidth, h = 170;
   cv.width = w*dpr; cv.height = h*dpr;
   const ctx = cv.getContext("2d");
   ctx.scale(dpr,dpr); ctx.lineWidth=2.2; ctx.lineCap="round"; ctx.lineJoin="round"; ctx.strokeStyle="#1a2b6d";
   pads[key]={cv,ctx,drawn:false};
-  if(state.sig[key]){ const img=new Image(); img.onload=()=>{ ctx.drawImage(img,0,0,w,h); pads[key].drawn=true; }; img.src=state.sig[key]; }
+  if(sigGet(key)){ const img=new Image(); img.onload=()=>{ ctx.drawImage(img,0,0,w,h); pads[key].drawn=true; }; img.src=sigGet(key); }
   let last=null;
   const pos=e=>{ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; };
   cv.addEventListener("pointerdown",e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); last=pos(e);
     ctx.beginPath(); ctx.arc(last.x,last.y,1.1,0,7); ctx.fillStyle="#1a2b6d"; ctx.fill(); pads[key].drawn=true; });
   cv.addEventListener("pointermove",e=>{ if(!last) return; const p=pos(e);
     ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; });
-  const up=()=>{ if(last){ last=null; if(pads[key].drawn){ state.sig[key]=cv.toDataURL("image/png"); scheduleSave(); } } };
+  const up=()=>{ if(last){ last=null; if(pads[key].drawn){ sigSet(key, cv.toDataURL("image/png")); scheduleSave(); updateLock(); } } };
   cv.addEventListener("pointerup",up); cv.addEventListener("pointercancel",up);
 }
 function clearPad(key){
-  state.sig[key]=null; scheduleSave();
+  sigSet(key, null); scheduleSave(); updateLock();
   const p=pads[key]; if(p){ p.ctx.clearRect(0,0,p.cv.width,p.cv.height); p.drawn=false; }
 }
 
@@ -1069,6 +1177,16 @@ function updateProgress(){
 /* ============================================================
    PHOTOS
    ============================================================ */
+// date et heure de la prise de vue, incrustées en bas à droite de la photo
+function stampDate(ctx, w, h, d){
+  const p=n=>String(n).padStart(2,"0");
+  const txt=`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  const fs=Math.max(14, Math.round(Math.min(w,h)/28)), pad=Math.round(fs*.45);
+  ctx.font=`600 ${fs}px system-ui, sans-serif`; ctx.textBaseline="middle";
+  const bw=ctx.measureText(txt).width+pad*2, bh=fs+pad*1.4;
+  ctx.fillStyle="rgba(0,0,0,.55)"; ctx.fillRect(w-bw, h-bh, bw, bh);
+  ctx.fillStyle="#fff"; ctx.fillText(txt, w-bw+pad, h-bh/2);
+}
 function compressImage(file){
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(file);
@@ -1077,7 +1195,8 @@ function compressImage(file){
       const MAX=1280; let {width:w,height:h}=img;
       if(Math.max(w,h)>MAX){ const r=MAX/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
       const c=document.createElement("canvas"); c.width=w; c.height=h;
-      c.getContext("2d").drawImage(img,0,0,w,h);
+      const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,w,h);
+      stampDate(ctx, w, h, new Date(file.lastModified || Date.now()));
       URL.revokeObjectURL(url);
       resolve(c.toDataURL("image/jpeg",0.72));
     };
@@ -1113,7 +1232,7 @@ function downloadBlob(blob, name){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-const edlName = st => `EDL-${slug(st.adresse||st.bien)}-${st.mode}-${st.date||today()}`;
+const edlName = st => `EDL-${slug(st.adresse||st.bien)}-${st.inter?"visite":st.mode}-${st.date||today()}`;
 const fmtSize = n => n<1048576 ? Math.max(1,Math.round(n/1024))+" Ko" : (n/1048576).toFixed(1).replace(".",",")+" Mo";
 const DRIVE_URL = "https://drive.google.com/drive/my-drive";
 function exportJSON(st){ st = st || state; saveToDevice(JSON.stringify(st), edlName(st)); }
@@ -1170,6 +1289,8 @@ function convertToSortie(d){
   d.compteurs.forEach(c=>{ c.releveSortie=""; c.photosEntree=(c.photosEntree||[]).concat(c.photos||[]); c.photos=[]; });
   d.notes=""; d.reserves=""; d.restitCles={}; d.restitDate=""; d.adresseRestit=""; d.photosGen=[];
   d.sig={bailleur:null,locataire:null};
+  (d.coLocataires||[]).forEach(c=>{ c.sig=null; });
+  d.inter=false;
   return d;
 }
 // Ajoute des logements / états des lieux venant d'un fichier. Une version plus récente déjà présente est conservée.
@@ -1230,24 +1351,38 @@ async function migrateOldDraft(){
 function nbLines(n){ let s=""; for(let i=0;i<n;i++) s+="<div></div>"; return `<div class="lignes">${s}</div>`; }
 function etatTxt(e,n){ return e ? esc(e)+(n?` (${esc(n)})`:"") : ""; }
 
+function sigRowsHTML(s){
+  const cell = (titre, nom, sig) => `<b>${titre}</b><br>${nom}<br><span style="font-size:9px;">Mention « lu et approuvé »</span><br>${sig?`<img src="${sig}">`:""}`;
+  const cells = [
+    cell("Le Bailleur", esc(s.proprio.nom)+(s.mandataire.nom?`<br>représenté par ${esc(s.mandataire.nom)}`:""), s.sig.bailleur),
+    cell("Le Locataire", esc(s.locataire.nom), s.sig.locataire),
+    ...coLocs(s).map(c=>cell("Le Locataire", esc(c.nom), c.sig)),
+  ];
+  if(cells.length%2) cells.push("");
+  let rows=""; for(let i=0;i<cells.length;i+=2) rows+=`<tr><td>${cells[i]}</td><td>${cells[i+1]}</td></tr>`;
+  return rows;
+}
 function buildReport(){
-  const s=state, sortie=s.mode==="sortie";
+  const s=state, sortie=s.mode==="sortie", inter=sortie && !!s.inter;
+  const kind = inter ? "intermédiaire" : (sortie ? "de sortie" : "d'entrée");
   let html = "";
 
-  html += `<h1>Rapport d'état des lieux ${sortie?"de sortie":"d'entrée"}</h1>`;
-  html += `<p class="r-date">${sortie?"Sortie":"Entrée"} le ${frDate(s.date)}</p>`;
-  html += `<p class="r-intro">${ sortie
+  html += `<h1>Rapport d'état des lieux ${kind}</h1>`;
+  html += `<p class="r-date">${modeLabel(s)} le ${frDate(s.date)}</p>`;
+  html += `<p class="r-intro">${ inter
+    ? `Le présent état des lieux intermédiaire est établi de façon contradictoire entre les parties en cours de bail. Il est comparé à l'état des lieux d'entrée${s.refEntree?` du ${esc(s.refEntree)}`:""} afin de constater l'évolution du logement. Il ne remplace ni l'état des lieux d'entrée ni l'état des lieux de sortie.`
+    : sortie
     ? `Le présent état des lieux de sortie est établi de façon contradictoire entre les deux parties lors de la restitution des clés. Il est comparé à l'état des lieux d'entrée${s.refEntree?` du ${esc(s.refEntree)}`:""} afin d'identifier d'éventuelles dégradations imputables au locataire (hors vétusté et usure normale), conformément à l'article 3-2 de la loi du 6 juillet 1989.`
     : `Le présent état des lieux d'entrée est établi de façon contradictoire entre les parties lors de la remise des clés, conformément à l'article 3-2 de la loi n° 89-462 du 6 juillet 1989. Il fait partie intégrante du contrat de location. Le locataire peut demander à le compléter dans les dix jours suivant sa réalisation (et durant le premier mois de chauffe pour les éléments de chauffage).` }</p>`;
 
   html += `<table class="parties"><tr><td class="pt">Logement</td><td class="pt">Propriétaire</td><td class="pt">Locataire</td></tr>
     <tr><td>${esc(s.bien)}<br>${esc(s.adresse).replace(/\n/g,"<br>")}</td>
-        <td>${esc(s.proprio.nom)}<br>${esc(s.proprio.adresse).replace(/\n/g,"<br>")}<br>${esc(s.proprio.email)}<br>${esc(s.proprio.tel)}</td>
-        <td>${esc(s.locataire.nom)}<br>${esc(s.locataire.email)}<br>${esc(s.locataire.tel)}</td></tr></table>`;
+        <td>${esc(s.proprio.nom)}<br>${esc(s.proprio.adresse).replace(/\n/g,"<br>")}<br>${esc(s.proprio.email)}<br>${esc(s.proprio.tel)}${s.mandataire.nom?`<br><i>Représenté par :</i> ${esc(s.mandataire.nom)}${s.mandataire.adresse?`, ${esc(oneLine(s.mandataire.adresse))}`:""}`:""}</td>
+        <td>${esc(s.locataire.nom)}<br>${esc(s.locataire.email)}<br>${esc(s.locataire.tel)}${coLocs(s).map(c=>`<br><br>${esc(c.nom)}<br>${esc(c.email)}<br>${esc(c.tel)}`).join("")}</td></tr></table>`;
 
   // Compteurs
   if(s.compteurs.length){
-    html += `<h2>Compteurs</h2><table><tr><th style="width:16%">Compteur</th><th style="width:22%">Relevé entrée</th>${sortie?`<th style="width:22%">Relevé sortie</th>`:""}<th>Informations</th></tr>`;
+    html += `<h2>Compteurs</h2><table><tr><th style="width:16%">Compteur</th><th style="width:22%">Relevé entrée</th>${sortie?`<th style="width:22%">${inter?"Relevé du jour":"Relevé sortie"}</th>`:""}<th>Informations</th></tr>`;
     s.compteurs.forEach(c=>{
       html += `<tr><td>${esc(c.nom)}</td><td class="c-entree">${esc(c.releveEntree)}</td>${sortie?`<td>${esc(c.releveSortie)||"Index : __________"}</td>`:""}<td>${esc(c.infos).replace(/\n/g,"<br>")}</td></tr>`;
       const ps=c.photos||[], pe=sortie?(c.photosEntree||[]):[];
@@ -1263,7 +1398,7 @@ function buildReport(){
 
   // Sections
   const colE = sortie
-    ? `<tr><th style="width:18%">Élément</th><th style="width:9%">Qté entrée / sortie</th><th style="width:14%">Description</th><th style="width:11%">État entrée</th><th style="width:11%">État sortie</th><th>Dégradations / Observations</th></tr>`
+    ? `<tr><th style="width:18%">Élément</th><th style="width:9%">${inter?"Qté entrée / constatée":"Qté entrée / sortie"}</th><th style="width:14%">Description</th><th style="width:11%">État entrée</th><th style="width:11%">${inter?"État constaté":"État sortie"}</th><th>Dégradations / Observations</th></tr>`
     : `<tr><th style="width:21%">Élément</th><th style="width:6%">Qté</th><th style="width:17%">Description</th><th style="width:14%">État</th><th>Observations</th></tr>`;
   const colspan = sortie?6:5;
   const qv = v => hasQ(v) ? v : "—";
@@ -1304,7 +1439,7 @@ function buildReport(){
     s.sections.forEach(sec=>sec.groupes.forEach(g=>g.items.forEach(it=>{ if(isDeg(it)) degs.push({sec,g,it}); })));
     html += `<h2>Synthèse des dégradations constatées</h2>`;
     if(degs.length){
-      html += `<table class="deg-list"><tr><th style="width:24%">Localisation</th><th style="width:22%">Élément</th><th style="width:12%">Entrée</th><th style="width:12%">Sortie</th><th>Observations</th></tr>`;
+      html += `<table class="deg-list"><tr><th style="width:24%">Localisation</th><th style="width:22%">Élément</th><th style="width:12%">Entrée</th><th style="width:12%">${inter?"Constaté":"Sortie"}</th><th>Observations</th></tr>`;
       degs.forEach(d=>{ html += `<tr class="deg"><td>${esc(d.sec.titre)}${d.g.titre?" › "+esc(d.g.titre):""}</td><td>${esc(d.it.nom)}</td><td>${esc(d.it.etatEntree||"—")}${hasQ(d.it.qteEntree)?` · qté ${d.it.qteEntree}`:""}</td><td class="etat-sortie">${[esc(d.it.etatSortie), hasQ(d.it.qteSortie)?`qté ${d.it.qteSortie}`:""].filter(Boolean).join(" · ")}</td><td>${[manqueTxt(d.it)?`<b>${manqueTxt(d.it)}</b>`:"", esc(d.it.obs)].filter(Boolean).join("<br>")}</td></tr>`; });
       html += `</table>`;
     } else html += `<p class="legal">Aucune dégradation excédant l'usure normale n'a été constatée.</p>`;
@@ -1314,7 +1449,7 @@ function buildReport(){
   html += `<h2>Notes & observations générales</h2>` + (s.notes?`<div class="free-text">${esc(s.notes)}</div>`:nbLines(3));
   html += `<h2>Réserves du locataire</h2>` + (s.reserves?`<div class="free-text">${esc(s.reserves)}</div>`:nbLines(3));
 
-  if(sortie){
+  if(sortie && !inter){
     const cleSec = s.sections.find(x=>x.titre.toLowerCase().includes("clé"));
     const cleItems = cleSec?cleSec.groupes.flatMap(g=>g.items):[];
     html += `<h2>Restitution des clés</h2>`;
@@ -1337,25 +1472,21 @@ function buildReport(){
     <li><b>Non contrôlé (NC)</b> : élément ne pouvant être contrôlé (sous réserve de contrôle ultérieur).</li></ul>`;
   html += `<h2>Rappels légaux</h2>
     <p class="legal">Le présent état des lieux est établi conformément à l'article 3-2 de la loi n° 89-462 du 6 juillet 1989 et, conformément au décret n° 2016-382 du 30 mars 2016, de façon contradictoire et amiable entre les parties.</p>`
-    + (sortie
+    + (inter ? "" : sortie
       ? `<p class="legal">Le bailleur dispose d'un délai d'un (1) mois à compter de la restitution des clés pour restituer le dépôt de garantie si l'état des lieux de sortie est conforme à l'état des lieux d'entrée, ou de deux (2) mois en cas de dégradations constatées (article 22 de la loi du 6 juillet 1989). Seules les dégradations excédant l'usure normale du logement peuvent être imputées au locataire, déduction faite des coefficients de vétusté éventuellement applicables.</p>`
       : `<p class="legal">Le locataire peut demander à compléter l'état des lieux d'entrée dans les dix (10) jours suivant sa réalisation, et pendant le premier mois de la période de chauffe pour les éléments de chauffage.</p>`);
 
   // Signatures
   html += `<h2>Signatures des parties</h2>
-    <p class="legal">Les co-signataires reconnaissent avoir reçu chacun un exemplaire du présent état des lieux ${sortie?"de sortie":"d'entrée"} et reconnaissent comme exactes les informations qui y sont mentionnées.</p>
+    <p class="legal">Les co-signataires reconnaissent avoir reçu chacun un exemplaire du présent état des lieux ${kind} et reconnaissent comme exactes les informations qui y sont mentionnées.</p>
     <p style="font-size:10.5px;">Fait à <b>${esc(s.lieu)||"__________________"}</b>, le <b>${frDate(s.date)}</b></p>
-    <table class="sig-table"><tr>
-      <td><b>Le Bailleur</b><br>${esc(s.proprio.nom)}<br><span style="font-size:9px;">Mention « lu et approuvé »</span><br>${s.sig.bailleur?`<img src="${s.sig.bailleur}">`:""}</td>
-      <td><b>Le Locataire</b><br>${esc(s.locataire.nom)}<br><span style="font-size:9px;">Mention « lu et approuvé »</span><br>${s.sig.locataire?`<img src="${s.sig.locataire}">`:""}</td>
-    </tr></table>`;
-
+    <table class="sig-table">${sigRowsHTML(s)}</table>`;
   $("#report").innerHTML = html;
 }
 function printPDF(){
   buildReport();
   const t=document.title;
-  document.title=`EDL-${slug(state.adresse||state.bien)}-${state.mode}-${state.date||today()}`;
+  document.title=edlName(state);
   window.print();
   setTimeout(()=>{ document.title=t; },800);
 }
@@ -1363,12 +1494,65 @@ function printPDF(){
 /* ============================================================
    ÉVÉNEMENTS
    ============================================================ */
+// actions qui modifient l'état des lieux : refusées tant qu'il est signé
+const LOCKED_ACTS = new Set(["etat","qte","photo","photo-gen","photo-cpt","lb-del","annot","add-item","del-item","add-grp","del-grp","add-sec","del-sec",
+  "add-compteur","del-compteur","add-coloc","del-coloc","bulk","edit-toggle","obs-open"]);
+document.addEventListener("focusin", e=>{
+  const el=e.target;
+  if(isLocked() && el.matches && el.matches("#app input, #app textarea, #app select")){ el.blur(); lockSheet(); }
+});
+document.addEventListener("click", e=>{
+  if(isLocked() && e.target.matches && e.target.matches('#app input[type="checkbox"]')){ e.preventDefault(); lockSheet(); }
+}, true);
+
+/* ---------- annotation d'une photo : traits rouges au doigt ---------- */
+const annot = { img:null, strokes:[], cur:null };
+function lbArray(){   // liste de photos montrée par la visionneuse
+  if(lb.kind==="item"){ const f=findItem(lb.itemId); return f ? f.it.photos : null; }
+  if(lb.kind==="gen") return state.photosGen || null;
+  if(lb.kind==="cpt"){ const c=state.compteurs.find(x=>x.id===lb.itemId); return c ? c.photos : null; }
+  return null;
+}
+function annotOpen(){
+  const arr=lbArray(); if(!arr || !arr[lb.idx]) return;
+  const img=new Image();
+  img.onload=()=>{ const cv=$("#anCv"); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
+    annot.img=img; annot.strokes=[]; annot.cur=null; annotDraw(); $("#annot").classList.remove("hidden"); };
+  img.src=arr[lb.idx];
+}
+function annotDraw(){
+  if(!annot.img) return;
+  const cv=$("#anCv"), ctx=cv.getContext("2d");
+  ctx.drawImage(annot.img,0,0);
+  ctx.strokeStyle="#ff2d2d"; ctx.lineWidth=Math.max(4, Math.round(Math.min(cv.width,cv.height)/110)); ctx.lineCap="round"; ctx.lineJoin="round";
+  for(const st of annot.strokes){ ctx.beginPath(); st.forEach((p,i)=>i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y)); if(st.length===1) ctx.lineTo(st[0].x+.1, st[0].y+.1); ctx.stroke(); }
+}
+function annotClose(){ $("#annot").classList.add("hidden"); annot.img=null; annot.strokes=[]; annot.cur=null; }
+function annotSave(){
+  const arr=lbArray();
+  if(arr && annot.strokes.length){
+    const data=$("#anCv").toDataURL("image/jpeg",0.82); arr[lb.idx]=data; $("#lbImg").src=data;
+    if(lb.kind==="item") rerenderItem(lb.itemId); else if(lb.kind==="gen"){ if(tab==="cloture") renderCloture(); } else if(tab==="infos") renderInfos();
+    scheduleSave(); toast("Photo annotée.");
+  }
+  annotClose();
+}
+(function(){
+  const cv=$("#anCv");
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return { x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height }; };
+  cv.addEventListener("pointerdown", e=>{ e.preventDefault(); cv.setPointerCapture(e.pointerId); annot.cur=[pos(e)]; annot.strokes.push(annot.cur); annotDraw(); });
+  cv.addEventListener("pointermove", e=>{ if(!annot.cur) return; annot.cur.push(pos(e)); annotDraw(); });
+  const up=()=>{ annot.cur=null; };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+})();
+
 document.addEventListener("click", e=>{
   const el=e.target.closest("[data-act],[data-tab]");
   if(!el) return;
   if(el.dataset.tab){ setTab(el.dataset.tab); return; }
 
   const act=el.dataset.act, id=el.dataset.id;
+  if(act==="unlock" || (LOCKED_ACTS.has(act) && isLocked())){ lockSheet(); return; }
   switch(act){
     case "back": goHome(); break;
     case "import": $("#fileJson").click(); break;
@@ -1408,6 +1592,7 @@ document.addEventListener("click", e=>{
       lb={kind, itemId:id||null, idx:+el.dataset.idx};
       $("#lbImg").src=el.src;
       $("#lbDel").classList.toggle("hidden", kind==="entree");
+      $("#lbAnnot").classList.toggle("hidden", kind==="entree");
       $("#lightbox").classList.remove("hidden"); break; }
     case "lb-close": $("#lightbox").classList.add("hidden"); break;
     case "lb-del": {
@@ -1430,6 +1615,15 @@ document.addEventListener("click", e=>{
 
     case "add-compteur": state.compteurs.push({id:uid(), nom:"", infos:"", releveEntree:"", releveSortie:"", photos:[]}); renderInfos(); scheduleSave(); break;
     case "del-compteur": { const ci=state.compteurs.findIndex(c=>c.id===id); if(ci>-1 && confirm("Supprimer ce compteur ?")){ state.compteurs.splice(ci,1); renderInfos(); scheduleSave(); } break; }
+
+    case "add-coloc": state.coLocataires.push({id:uid(), nom:"", email:"", tel:"", sig:null}); renderInfos(); scheduleSave();
+      { const ins=document.querySelectorAll('.coloc input[data-cofield="nom"]'); if(ins.length) ins[ins.length-1].focus(); } break;
+    case "del-coloc": { const i=state.coLocataires.findIndex(c=>c.id===id);
+      if(i>-1 && confirm(`Retirer « ${state.coLocataires[i].nom||"ce locataire"} » ?`)){ state.coLocataires.splice(i,1); renderInfos(); scheduleSave(); } break; }
+    case "annot": annotOpen(); break;
+    case "an-undo": annot.strokes.pop(); annotDraw(); break;
+    case "an-cancel": annotClose(); break;
+    case "an-save": annotSave(); break;
 
     case "sig-clear": clearPad(id); break;
     case "export": exportJSON(); break;
@@ -1455,6 +1649,7 @@ document.addEventListener("input", e=>{
     if(clean!==""){ f.it[fieldQte()]=+clean; scheduleSave(); refreshQte(f.it); }
     return; }
   if(el.dataset.id && el.dataset.field){ const f=findItem(el.dataset.id); if(f){ f.it[el.dataset.field]=el.value; scheduleSave(); } return; }
+  if(el.dataset.coid){ const c=coLocs().find(x=>x.id===el.dataset.coid); if(c){ c[el.dataset.cofield]=el.value; scheduleSave(); } return; }
   if(el.dataset.cid){ const c=state.compteurs.find(x=>x.id===el.dataset.cid); if(c){ c[el.dataset.cfield]=el.value; scheduleSave(); } return; }
   if(el.dataset.sid){ const s=state.sections.find(x=>x.id===el.dataset.sid); if(s){ s.titre=el.value; scheduleSave(); renderRooms(false); } return; }
   if(el.dataset.gid){ for(const s of state.sections){ const g=s.groupes.find(x=>x.id===el.dataset.gid); if(g){ g.titre=el.value; scheduleSave(); return; } } }
