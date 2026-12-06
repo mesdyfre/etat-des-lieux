@@ -146,6 +146,7 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 .qte-add{flex:none; height:36px; padding:0 8px; border:none; background:none; color:var(--ink-3); font-size:12.5px; font-weight:700; border-radius:10px;}
 .qte-add:active{background:var(--fill);}
 .manq{display:inline-block; margin:8px 0 0 6px; font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-soft); border-radius:8px; padding:4px 9px;}
+.manq.plus{color:var(--accent); background:var(--accent-soft);}
 #lockBar{display:flex; align-items:center; justify-content:space-between; gap:10px; max-width:760px; margin:0 auto; padding:0 14px 10px; font-size:13px; font-weight:600; color:var(--sortie);}
 #lockBar span{display:inline-flex; align-items:center; gap:6px;}
 .req{display:flex; gap:8px; align-items:flex-start; padding:6px 2px; font-size:14px;}
@@ -539,6 +540,10 @@ const hasQ = v => v!=="" && v!=null;
 const toQ = v => { const n=parseInt(v,10); return Number.isFinite(n) && n>=0 ? Math.min(n,999) : ""; };
 const manque = it => hasQ(it.qteEntree) && hasQ(it.qteSortie) && it.qteSortie<it.qteEntree ? it.qteEntree-it.qteSortie : 0;
 const manqueTxt = it => { const m=manque(it); return m ? `${m} manquant${m>1?"s":""}` : ""; };
+const surplus = it => hasQ(it.qteEntree) && hasQ(it.qteSortie) && it.qteSortie>it.qteEntree ? it.qteSortie-it.qteEntree : 0;
+const surplusTxt = it => { const n=surplus(it); return n ? `${n} en plus` : ""; };
+// quantité retenue pour l'inventaire type du logement : après une sortie ou une visite, ce qui a réellement été compté
+const qteTpl = (st, it) => { const a = st.mode==="sortie" ? it.qteSortie : it.qteEntree, b = st.mode==="sortie" ? it.qteEntree : it.qteSortie; return hasQ(a) ? a : (hasQ(b) ? b : ""); };
 // Ancienne saisie : la quantité était écrite au début du nom (« 6 Fourchette »). On la sépare du nom.
 // parties : le locataire principal reste dans state.locataire, les autres dans state.coLocataires (chacun signe)
 const coLocs = st => (st||state).coLocataires || [];
@@ -605,7 +610,7 @@ function mapPhotos(st, f){
 // modèle d'inventaire d'un logement : la structure sans les états ni les photos
 function tplFrom(st){
   return { compteurs: st.compteurs.map(c=>({nom:c.nom, infos:c.infos})),
-    sections: st.sections.map(s=>({ titre:s.titre, groupes:s.groupes.map(g=>({ titre:g.titre, meuble:!!g.meuble, items:g.items.map(it=>({nom:it.nom, desc:it.desc, qte:hasQ(it.qteEntree)?it.qteEntree:(hasQ(it.qteSortie)?it.qteSortie:"")})) })) })) };
+    sections: st.sections.map(s=>({ titre:s.titre, groupes:s.groupes.map(g=>({ titre:g.titre, meuble:!!g.meuble, items:g.items.map(it=>({nom:it.nom, desc:it.desc, qte:qteTpl(st, it)})) })) })) };
 }
 async function persist(st, ids, syncLg){
   st.maj = Date.now();
@@ -989,7 +994,7 @@ function itemHTML(it){
   const cur = it[fieldEtat()], obs = it[fieldObs()], deg = isDeg(it);
   const showObs = !!obs || deg || cur==="Mauvais";
   const nPh = it.photos.length;
-  const q = it[fieldQte()], mq = manqueTxt(it);
+  const q = it[fieldQte()], mq = manqueTxt(it), ecart = mq || surplusTxt(it);
   const qteHTML = hasQ(q)
     ? `<div class="qte"><button data-act="qte" data-id="${it.id}" data-d="-1" aria-label="Un de moins">−</button><input type="text" inputmode="numeric" data-qid="${it.id}" value="${q}" aria-label="Quantité"><button data-act="qte" data-id="${it.id}" data-d="1" aria-label="Un de plus">+</button></div>`
     : (editing || !sortie || !it.etatEntree ? `<button class="qte-add" data-act="qte" data-id="${it.id}" data-d="1" aria-label="Indiquer une quantité">Qté</button>` : "");
@@ -1007,7 +1012,7 @@ function itemHTML(it){
     ${editing
       ? `<input class="desc" type="text" data-id="${it.id}" data-field="desc" value="${esc(it.desc)}" placeholder="Description (facultatif)">`
       : (it.desc?`<div class="desc">${esc(it.desc)}</div>`:"")}
-    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}${hasQ(it.qteEntree)?` · qté <b>${it.qteEntree}</b>`:""}</div><span class="manq ${mq?"":"hidden"}">${mq}</span>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
+    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}${hasQ(it.qteEntree)?` · qté <b>${it.qteEntree}</b>`:""}</div><span class="manq ${mq?"":"plus"} ${ecart?"":"hidden"}">${ecart}</span>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
     <div class="chips">${ETATS.map(e=>`<button class="chip ${chipClass(e)} ${cur===e?"on":""}" data-act="etat" data-id="${it.id}" data-val="${esc(e)}">${esc(e)}</button>`).join("")}</div>
     <textarea class="obs ${showObs?"":"hidden"}" data-id="${it.id}" data-field="${sortie?"obs":"obsEntree"}" rows="1" placeholder="${sortie?"Dégradations / observations":"Observations"}">${esc(obs)}</textarea>
     ${nPh?`<div class="thumbs">${it.photos.map((p,i)=>`<img src="${p}" data-act="lb" data-id="${it.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
@@ -1062,8 +1067,8 @@ function renderInventaire(){
 }
 function refreshQte(it){
   const card=document.querySelector(`[data-item="${it.id}"]`); if(!card) return;
-  const mq=manqueTxt(it), tag=card.querySelector(".manq");
-  if(tag){ tag.textContent=mq; tag.classList.toggle("hidden", !mq); }
+  const mq=manqueTxt(it), ecart=mq || surplusTxt(it), tag=card.querySelector(".manq");
+  if(tag){ tag.textContent=ecart; tag.classList.toggle("hidden", !ecart); tag.classList.toggle("plus", !mq); }
   card.classList.toggle("deg", isDeg(it));
 }
 function rerenderItem(id){
@@ -1414,7 +1419,7 @@ function buildReport(){
         const ps = it.photos||[], pe = it.photosEntree||[];
         if(sortie){
           const mq = manqueTxt(it);
-          const obsCell = [mq?`<b>${mq}</b>`:"", it.obs?esc(it.obs):"", it.obsEntree?`<i>Entrée : ${esc(it.obsEntree)}</i>`:""].filter(Boolean).join("<br>");
+          const obsCell = [mq?`<b>${mq}</b>`:"", surplusTxt(it), it.obs?esc(it.obs):"", it.obsEntree?`<i>Entrée : ${esc(it.obsEntree)}</i>`:""].filter(Boolean).join("<br>");
           const qCell = hasQ(it.qteEntree) || hasQ(it.qteSortie) ? `${qv(it.qteEntree)} / ${qv(it.qteSortie)}` : "";
           html += `<tr class="${isDeg(it)?"deg":""}"><td>${esc(it.nom)}</td><td style="text-align:center">${qCell}</td><td>${esc(it.desc)}</td><td class="c-entree">${etatTxt(it.etatEntree,it.noteEntree)}</td><td class="etat-sortie">${esc(it.etatSortie)}</td><td>${obsCell}</td></tr>`;
           const showE = isDeg(it) && pe.length;
