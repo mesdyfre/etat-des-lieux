@@ -139,6 +139,13 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 .chip.c-NC.on{background:var(--nc); color:#fff;}
 .item .l1{gap:4px;}
 .item textarea.obs{margin-top:8px; font-size:14px;}
+.qte{flex:none; display:inline-flex; align-items:center; background:var(--fill); border-radius:10px; height:36px;}
+.qte button{width:30px; height:36px; border:none; background:none; font-size:19px; font-weight:600; line-height:1; color:var(--ink-2); padding:0;}
+.qte button:active{color:var(--accent);}
+.qte input{width:30px; padding:0; border:none; border-radius:0; background:none; text-align:center; font-weight:700; font-size:15px;}
+.qte-add{flex:none; height:36px; padding:0 8px; border:none; background:none; color:var(--ink-3); font-size:12.5px; font-weight:700; border-radius:10px;}
+.qte-add:active{background:var(--fill);}
+.manq{display:inline-block; margin:8px 0 0 6px; font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-soft); border-radius:8px; padding:4px 9px;}
 .thumbs{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
 .thumbs img{width:62px; height:62px; object-fit:cover; border-radius:10px; cursor:pointer;}
 .thumbs.entree{margin-top:6px;}
@@ -387,7 +394,7 @@ async function dbDelLg(id, edlIds){
 /* ============================================================
    MODÈLE D'INVENTAIRE TYPE (location meublée ou vide)
    ============================================================ */
-const I = (nom, o={}) => ({ id:uid(), nom, desc:o.d||"", etatEntree:o.e||"", noteEntree:o.n||"", obsEntree:o.o||"", etatSortie:"", obs:"", photos:[] });
+const I = (nom, o={}) => ({ id:uid(), nom, desc:o.d||"", etatEntree:o.e||"", noteEntree:o.n||"", obsEntree:o.o||"", etatSortie:"", obs:"", qteEntree:o.q==null?"":o.q, qteSortie:"", photos:[] });
 const G = (titre, items) => ({ id:uid(), titre, items });
 const GM = (titre, items) => ({ id:uid(), titre, items, meuble:true });   // groupe propre aux locations meublées
 const S = (titre, groupes) => ({ id:uid(), titre, groupes });
@@ -492,7 +499,18 @@ function isDeg(it){
   if(state.mode!=="sortie") return false;
   if(it.etatSortie==="Mauvais") return true;
   const a=RANK[it.etatEntree], b=RANK[it.etatSortie];
-  return !!(a && b && b<a);
+  return !!(a && b && b<a) || manque(it)>0;
+}
+// quantités : facultatives ("" = élément qu'on ne compte pas)
+const fieldQte = () => state.mode==="entree" ? "qteEntree" : "qteSortie";
+const hasQ = v => v!=="" && v!=null;
+const toQ = v => { const n=parseInt(v,10); return Number.isFinite(n) && n>=0 ? Math.min(n,999) : ""; };
+const manque = it => hasQ(it.qteEntree) && hasQ(it.qteSortie) && it.qteSortie<it.qteEntree ? it.qteEntree-it.qteSortie : 0;
+const manqueTxt = it => { const m=manque(it); return m ? `${m} manquant${m>1?"s":""}` : ""; };
+// Ancienne saisie : la quantité était écrite au début du nom (« 6 Fourchette »). On la sépare du nom.
+function splitQte(nom){
+  const m=/^(-\s*)?(\d{1,3})\s+(\S.*)$/.exec(String(nom||"").trim());      // « 6 Fourchette » ou « - 4 Coussin »
+  return m ? { q:+m[2], nom:(m[1]?"- ":"")+m[3].charAt(0).toUpperCase()+m[3].slice(1) } : null;
 }
 
 /* ---------- sauvegarde automatique ---------- */
@@ -525,7 +543,7 @@ function mapPhotos(st, f){
 // modèle d'inventaire d'un logement : la structure sans les états ni les photos
 function tplFrom(st){
   return { compteurs: st.compteurs.map(c=>({nom:c.nom, infos:c.infos})),
-    sections: st.sections.map(s=>({ titre:s.titre, groupes:s.groupes.map(g=>({ titre:g.titre, meuble:!!g.meuble, items:g.items.map(it=>({nom:it.nom, desc:it.desc})) })) })) };
+    sections: st.sections.map(s=>({ titre:s.titre, groupes:s.groupes.map(g=>({ titre:g.titre, meuble:!!g.meuble, items:g.items.map(it=>({nom:it.nom, desc:it.desc, qte:hasQ(it.qteEntree)?it.qteEntree:(hasQ(it.qteSortie)?it.qteSortie:"")})) })) })) };
 }
 async function persist(st, ids, syncLg){
   st.maj = Date.now();
@@ -567,7 +585,15 @@ function normalizeEDL(d){
   d.compteurs.forEach(c=>{ c.id=c.id||uid(); c.photos=c.photos||[]; ["nom","infos","releveEntree","releveSortie"].forEach(k=>{ if(c[k]==null) c[k]=""; }); });
   d.sections.forEach(s=>{ s.id=s.id||uid(); if(s.titre==null) s.titre=""; s.groupes=s.groupes||[];
     s.groupes.forEach(g=>{ g.id=g.id||uid(); if(g.titre==null) g.titre=""; g.items=g.items||[];
-      g.items.forEach(it=>{ it.id=it.id||uid(); it.photos=it.photos||[]; ["nom","desc","etatEntree","noteEntree","obsEntree","etatSortie","obs"].forEach(k=>{ if(it[k]==null) it[k]=""; }); }); }); });
+      g.items.forEach(it=>{ it.id=it.id||uid(); it.photos=it.photos||[]; ["nom","desc","etatEntree","noteEntree","obsEntree","etatSortie","obs"].forEach(k=>{ if(it[k]==null) it[k]=""; });
+        if(it.qteEntree===undefined){                       // dossier d'avant les quantités
+          const q=splitQte(it.nom);
+          if(!q) it.qteEntree="";
+          else{ it.nom=q.nom;
+            if(d.mode==="sortie" && !it.etatEntree){ it.qteEntree=""; it.qteSortie=q.q; }
+            else{ it.qteEntree=q.q; if(d.mode==="sortie" && it.qteSortie===undefined) it.qteSortie=q.q; } }
+        } else it.qteEntree=toQ(it.qteEntree);
+        it.qteSortie = it.qteSortie===undefined ? "" : toQ(it.qteSortie); }); }); });
   d.photosGen=d.photosGen||[]; d.sig=Object.assign({bailleur:null,locataire:null}, d.sig); d.restitCles=d.restitCles||{};
   ["bien","adresse","date","lieu","refEntree","notes","reserves","restitDate","adresseRestit"].forEach(k=>{ if(d[k]==null) d[k]=""; });
   return d;
@@ -579,7 +605,11 @@ function edlFromLogement(lg, mode){
   Object.assign(st.proprio, lg.proprio);
   if(lg.tpl){
     st.compteurs=(lg.tpl.compteurs||[]).map(c=>({ id:uid(), nom:c.nom||"", infos:c.infos||"", releveEntree:"", releveSortie:"", photos:[] }));
-    st.sections=(lg.tpl.sections||[]).map(s=>({ id:uid(), titre:s.titre||"", groupes:(s.groupes||[]).map(g=>({ id:uid(), titre:g.titre||"", meuble:!!g.meuble, items:(g.items||[]).map(i=>I(i.nom||"",{d:i.desc||""})) })) }));
+    st.sections=(lg.tpl.sections||[]).map(s=>({ id:uid(), titre:s.titre||"", groupes:(s.groupes||[]).map(g=>({ id:uid(), titre:g.titre||"", meuble:!!g.meuble, items:(g.items||[]).map(i=>{
+      const old = i.qte===undefined ? splitQte(i.nom) : null, q = old ? old.q : toQ(i.qte);
+      const it=I(old ? old.nom : (i.nom||""), {d:i.desc||""});
+      if(mode==="sortie") it.qteSortie=q; else it.qteEntree=q;
+      return it; }) })) }));
   }
   return st;
 }
@@ -856,20 +886,25 @@ function itemHTML(it){
   const cur = it[fieldEtat()], obs = it[fieldObs()], deg = isDeg(it);
   const showObs = !!obs || deg || cur==="Mauvais";
   const nPh = it.photos.length;
+  const q = it[fieldQte()], mq = manqueTxt(it);
+  const qteHTML = hasQ(q)
+    ? `<div class="qte"><button data-act="qte" data-id="${it.id}" data-d="-1" aria-label="Un de moins">−</button><input type="text" inputmode="numeric" data-qid="${it.id}" value="${q}" aria-label="Quantité"><button data-act="qte" data-id="${it.id}" data-d="1" aria-label="Un de plus">+</button></div>`
+    : (editing || !sortie || !it.etatEntree ? `<button class="qte-add" data-act="qte" data-id="${it.id}" data-d="1" aria-label="Indiquer une quantité">Qté</button>` : "");
   return `
   <div class="item ${stClass(cur)} ${deg?"deg":""}" data-item="${it.id}">
     <div class="l1">
       ${editing
         ? `<input class="nom" type="text" data-id="${it.id}" data-field="nom" value="${esc(it.nom)}" placeholder="Élément">`
         : `<div class="nom">${esc(it.nom) || `<span class="muted">Sans nom</span>`}</div>`}
-      <button class="icon-btn obs-add ${showObs?"hidden":""}" data-act="obs-open" aria-label="${sortie?"Ajouter une dégradation ou une observation":"Ajouter une observation"}">${ic("note")}</button>
+      ${qteHTML}
+      <button class="icon-btn obs-add ${showObs||editing?"hidden":""}" data-act="obs-open" aria-label="${sortie?"Ajouter une dégradation ou une observation":"Ajouter une observation"}">${ic("note")}</button>
       <button class="icon-btn photo-btn" data-act="photo" data-id="${it.id}" aria-label="Ajouter une photo">${ic("camera")}${nPh?`<span class="n">${nPh}</span>`:""}</button>
       ${editing?`<button class="icon-btn" data-act="del-item" data-id="${it.id}" aria-label="Supprimer">${ic("trash")}</button>`:""}
     </div>
     ${editing
       ? `<input class="desc" type="text" data-id="${it.id}" data-field="desc" value="${esc(it.desc)}" placeholder="Description (facultatif)">`
       : (it.desc?`<div class="desc">${esc(it.desc)}</div>`:"")}
-    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}</div>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
+    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}${hasQ(it.qteEntree)?` · qté <b>${it.qteEntree}</b>`:""}</div><span class="manq ${mq?"":"hidden"}">${mq}</span>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
     <div class="chips">${ETATS.map(e=>`<button class="chip ${chipClass(e)} ${cur===e?"on":""}" data-act="etat" data-id="${it.id}" data-val="${esc(e)}">${esc(e)}</button>`).join("")}</div>
     <textarea class="obs ${showObs?"":"hidden"}" data-id="${it.id}" data-field="${sortie?"obs":"obsEntree"}" rows="1" placeholder="${sortie?"Dégradations / observations":"Observations"}">${esc(obs)}</textarea>
     ${nPh?`<div class="thumbs">${it.photos.map((p,i)=>`<img src="${p}" data-act="lb" data-id="${it.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
@@ -922,6 +957,12 @@ function renderInventaire(){
         : `<button class="btn primary" data-tab="cloture"><span class="cut">Clôture</span>${ic("next")}</button>`}
     </div>`;
 }
+function refreshQte(it){
+  const card=document.querySelector(`[data-item="${it.id}"]`); if(!card) return;
+  const mq=manqueTxt(it), tag=card.querySelector(".manq");
+  if(tag){ tag.textContent=mq; tag.classList.toggle("hidden", !mq); }
+  card.classList.toggle("deg", isDeg(it));
+}
 function rerenderItem(id){
   const card = document.querySelector(`[data-item="${id}"]`);
   const f = findItem(id);
@@ -935,6 +976,7 @@ function rerenderItem(id){
 }
 
 /* ---------- onglet Clôture ---------- */
+const qteCle = it => { const q = hasQ(it.qteSortie) ? it.qteSortie : it.qteEntree; return hasQ(q) ? ` × ${q}` : ""; };
 function renderCloture(){
   const s=state, sortie = s.mode==="sortie";
   const cleSec = s.sections.find(x=>x.titre.toLowerCase().includes("clé"));
@@ -951,7 +993,7 @@ function renderCloture(){
   ${sortie?`
   <div class="card">
     <h3>Restitution des clés</h3>
-    ${cleItems.map(it=>`<label class="check-line"><input type="checkbox" data-restit="${it.id}" ${s.restitCles[it.id]?"checked":""}> <span>${esc(it.nom)}${it.desc?` <span class="muted">(${esc(it.desc)})</span>`:""}</span></label>`).join("")}
+    ${cleItems.map(it=>`<label class="check-line"><input type="checkbox" data-restit="${it.id}" ${s.restitCles[it.id]?"checked":""}> <span>${esc(it.nom)}${qteCle(it)}${it.desc?` <span class="muted">(${esc(it.desc)})</span>`:""}</span></label>`).join("")}
     <label class="fl">Date de restitution effective</label>
     <input type="date" data-path="restitDate" value="${esc(s.restitDate)}">
   </div>
@@ -1115,12 +1157,14 @@ async function shareAll(){
   }catch(e){ toast("Sauvegarde impossible."); }
 }
 function convertToSortie(d){
+  normalizeEDL(d);
   const dEntree=d.date;
   d.mode="sortie";
   d.date=today();
   d.refEntree = dEntree ? frDate(dEntree) : "";
   d.sections.forEach(s=>s.groupes.forEach(g=>g.items.forEach(it=>{
     it.etatSortie=""; it.obs="";
+    it.qteSortie=it.qteEntree;                       // le compte de sortie part de celui de l'entrée
     it.photosEntree=(it.photosEntree||[]).concat(it.photos||[]); it.photos=[];   // photos d'entrée conservées pour comparaison sur place
   })));
   d.compteurs.forEach(c=>{ c.releveSortie=""; c.photosEntree=(c.photosEntree||[]).concat(c.photos||[]); c.photos=[]; });
@@ -1219,9 +1263,10 @@ function buildReport(){
 
   // Sections
   const colE = sortie
-    ? `<tr><th style="width:19%">Élément</th><th style="width:15%">Description</th><th style="width:12%">État entrée</th><th style="width:12%">État sortie</th><th>Dégradations / Observations</th></tr>`
-    : `<tr><th style="width:21%">Élément</th><th style="width:18%">Description</th><th style="width:14%">État</th><th>Observations</th></tr>`;
-  const colspan = sortie?5:4;
+    ? `<tr><th style="width:18%">Élément</th><th style="width:9%">Qté entrée / sortie</th><th style="width:14%">Description</th><th style="width:11%">État entrée</th><th style="width:11%">État sortie</th><th>Dégradations / Observations</th></tr>`
+    : `<tr><th style="width:21%">Élément</th><th style="width:6%">Qté</th><th style="width:17%">Description</th><th style="width:14%">État</th><th>Observations</th></tr>`;
+  const colspan = sortie?6:5;
+  const qv = v => hasQ(v) ? v : "—";
 
   s.sections.forEach(sec=>{
     const items = sec.groupes.flatMap(g=>g.items);
@@ -1233,8 +1278,10 @@ function buildReport(){
       g.items.forEach(it=>{
         const ps = it.photos||[], pe = it.photosEntree||[];
         if(sortie){
-          const obsCell = [it.obs?esc(it.obs):"", it.obsEntree?`<i>Entrée : ${esc(it.obsEntree)}</i>`:""].filter(Boolean).join("<br>");
-          html += `<tr class="${isDeg(it)?"deg":""}"><td>${esc(it.nom)}</td><td>${esc(it.desc)}</td><td class="c-entree">${etatTxt(it.etatEntree,it.noteEntree)}</td><td class="etat-sortie">${esc(it.etatSortie)}</td><td>${obsCell}</td></tr>`;
+          const mq = manqueTxt(it);
+          const obsCell = [mq?`<b>${mq}</b>`:"", it.obs?esc(it.obs):"", it.obsEntree?`<i>Entrée : ${esc(it.obsEntree)}</i>`:""].filter(Boolean).join("<br>");
+          const qCell = hasQ(it.qteEntree) || hasQ(it.qteSortie) ? `${qv(it.qteEntree)} / ${qv(it.qteSortie)}` : "";
+          html += `<tr class="${isDeg(it)?"deg":""}"><td>${esc(it.nom)}</td><td style="text-align:center">${qCell}</td><td>${esc(it.desc)}</td><td class="c-entree">${etatTxt(it.etatEntree,it.noteEntree)}</td><td class="etat-sortie">${esc(it.etatSortie)}</td><td>${obsCell}</td></tr>`;
           const showE = isDeg(it) && pe.length;
           if(ps.length || showE){
             let ph="";
@@ -1243,7 +1290,7 @@ function buildReport(){
             html += `<tr class="photo-row"><td colspan="${colspan}">${ph}</td></tr>`;
           }
         }else{
-          html += `<tr><td>${esc(it.nom)}</td><td>${esc(it.desc)}</td><td>${etatTxt(it.etatEntree,it.noteEntree)}</td><td>${it.obsEntree?esc(it.obsEntree):""}</td></tr>`;
+          html += `<tr><td>${esc(it.nom)}</td><td style="text-align:center">${hasQ(it.qteEntree)?it.qteEntree:""}</td><td>${esc(it.desc)}</td><td>${etatTxt(it.etatEntree,it.noteEntree)}</td><td>${it.obsEntree?esc(it.obsEntree):""}</td></tr>`;
           if(ps.length) html += `<tr class="photo-row"><td colspan="${colspan}"><span class="ph-lab">Photos :</span>${ps.map(p=>`<img src="${p}">`).join("")}</td></tr>`;
         }
       });
@@ -1258,7 +1305,7 @@ function buildReport(){
     html += `<h2>Synthèse des dégradations constatées</h2>`;
     if(degs.length){
       html += `<table class="deg-list"><tr><th style="width:24%">Localisation</th><th style="width:22%">Élément</th><th style="width:12%">Entrée</th><th style="width:12%">Sortie</th><th>Observations</th></tr>`;
-      degs.forEach(d=>{ html += `<tr class="deg"><td>${esc(d.sec.titre)}${d.g.titre?" › "+esc(d.g.titre):""}</td><td>${esc(d.it.nom)}</td><td>${esc(d.it.etatEntree||"—")}</td><td class="etat-sortie">${esc(d.it.etatSortie)}</td><td>${esc(d.it.obs)}</td></tr>`; });
+      degs.forEach(d=>{ html += `<tr class="deg"><td>${esc(d.sec.titre)}${d.g.titre?" › "+esc(d.g.titre):""}</td><td>${esc(d.it.nom)}</td><td>${esc(d.it.etatEntree||"—")}${hasQ(d.it.qteEntree)?` · qté ${d.it.qteEntree}`:""}</td><td class="etat-sortie">${[esc(d.it.etatSortie), hasQ(d.it.qteSortie)?`qté ${d.it.qteSortie}`:""].filter(Boolean).join(" · ")}</td><td>${[manqueTxt(d.it)?`<b>${manqueTxt(d.it)}</b>`:"", esc(d.it.obs)].filter(Boolean).join("<br>")}</td></tr>`; });
       html += `</table>`;
     } else html += `<p class="legal">Aucune dégradation excédant l'usure normale n'a été constatée.</p>`;
   }
@@ -1271,7 +1318,7 @@ function buildReport(){
     const cleSec = s.sections.find(x=>x.titre.toLowerCase().includes("clé"));
     const cleItems = cleSec?cleSec.groupes.flatMap(g=>g.items):[];
     html += `<h2>Restitution des clés</h2>`;
-    cleItems.forEach(it=>{ html += `<p class="checkline">${s.restitCles[it.id]?"☑":"☐"} ${esc(it.nom)}${it.desc?` (${esc(it.desc)})`:""}</p>`; });
+    cleItems.forEach(it=>{ html += `<p class="checkline">${s.restitCles[it.id]?"☑":"☐"} ${esc(it.nom)}${qteCle(it)}${it.desc?` (${esc(it.desc)})`:""}</p>`; });
     html += `<p class="checkline">Date de restitution effective : ${frDate(s.restitDate)}</p>`;
     html += `<h2>Adresse du locataire pour restitution du dépôt de garantie</h2>` + (s.adresseRestit?`<div class="free-text">${esc(s.adresseRestit)}</div>`:nbLines(2));
   }
@@ -1335,6 +1382,10 @@ document.addEventListener("click", e=>{
     case "sheet-close": if(el.id==="sheet" && e.target!==el) break; closeSheet(); break;
     case "sheet-do": { const a=sheetActs[+el.dataset.idx]; if(!a) break; if(!a.keep) closeSheet(); a.fn(); break; }
 
+    case "qte": { const f=findItem(id); if(!f) break; const it=f.it, k=fieldQte(), floor = state.mode==="sortie" && hasQ(it.qteEntree) ? 0 : 1;
+      let v = hasQ(it[k]) ? it[k] + (+el.dataset.d) : 1;            // sous le plancher : on retire la quantité (ou on reste à 0 à la sortie)
+      it[k] = v<floor ? (floor===0 ? 0 : "") : Math.min(v, 999);
+      rerenderItem(id); scheduleSave(); break; }
     case "goto-sec": curSec=id; try{ sessionStorage.setItem(SEC_KEY, id); }catch(e){} renderInventaire(); window.scrollTo(0,0); break;
     case "edit-toggle": editing=!editing; renderTab(); break;
     case "obs-open": { const card=el.closest(".item"), ta=card && card.querySelector("textarea.obs");
@@ -1399,6 +1450,10 @@ document.addEventListener("input", e=>{
     }
     return;
   }
+  if(el.dataset.qid){ const f=findItem(el.dataset.qid); if(!f) return;      // quantité tapée au clavier
+    const clean=el.value.replace(/\D/g,"").slice(0,3); if(clean!==el.value) el.value=clean;
+    if(clean!==""){ f.it[fieldQte()]=+clean; scheduleSave(); refreshQte(f.it); }
+    return; }
   if(el.dataset.id && el.dataset.field){ const f=findItem(el.dataset.id); if(f){ f.it[el.dataset.field]=el.value; scheduleSave(); } return; }
   if(el.dataset.cid){ const c=state.compteurs.find(x=>x.id===el.dataset.cid); if(c){ c[el.dataset.cfield]=el.value; scheduleSave(); } return; }
   if(el.dataset.sid){ const s=state.sections.find(x=>x.id===el.dataset.sid); if(s){ s.titre=el.value; scheduleSave(); renderRooms(false); } return; }
@@ -1407,6 +1462,7 @@ document.addEventListener("input", e=>{
 
 document.addEventListener("change", e=>{
   const el=e.target;
+  if(el.dataset.qid){ const f=findItem(el.dataset.qid); if(f) el.value=f.it[fieldQte()]; return; }   // champ laissé vide : on remet le dernier nombre
   if(el.dataset.restit!==undefined && el.type==="checkbox"){ state.restitCles[el.dataset.restit]=el.checked; scheduleSave(); }
 });
 
