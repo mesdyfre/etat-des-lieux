@@ -3,150 +3,200 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#22303a">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>État des lieux — Entrée / Sortie</title>
 <style>
 :root{
-  --ink:#22303a; --ink-soft:#4a5862; --paper:#f4f3ee; --card:#ffffff;
-  --line:#e2dfd6; --accent:#2f4fa3; --accent-soft:#e8edf9; --danger:#c0392b;
-  --neuf:#0b7a75; --bon:#3e8e41; --usage:#c07a16; --mauvais:#c0392b; --nc:#6b7280;
-  --radius:12px;
+  --bg:#f3f4f7; --card:#ffffff; --ink:#111827; --ink-2:#4b5563; --ink-3:#9ca3af; --line:#e5e7eb; --fill:#f3f4f6;
+  --accent:#3b5bdb; --accent-d:#2f4ac0; --accent-soft:#edf1ff; --danger:#dc2626; --danger-soft:#fef2f2;
+  --neuf:#0d9488; --bon:#16a34a; --usage:#d97706; --mauvais:#dc2626; --nc:#6b7280;
+  --sortie:#b45309; --sortie-soft:#fef3c7;
+  --r:16px; --r-s:12px; --shadow:0 1px 2px rgba(16,24,40,.04), 0 2px 8px rgba(16,24,40,.05);
+  --head-h:56px;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{margin:0; padding:0;}
-body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--paper); color:var(--ink); font-size:15px; line-height:1.45;}
-button{font:inherit; cursor:pointer;}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;}
+button{font:inherit; cursor:pointer; color:inherit;}
 input,textarea,select{font:inherit; color:var(--ink);}
-input[type=text],input[type=date],input[type=email],input[type=tel],textarea,select{
-  width:100%; border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:#fff;
-}
-input:focus,textarea:focus{outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent);}
-textarea{resize:vertical; min-height:42px;}
-label.fl{display:block; font-size:12px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; color:var(--ink-soft); margin:12px 0 4px;}
+.ic{flex:none; display:block;}
 .hidden{display:none!important;}
+.muted{color:var(--ink-2); font-size:13px;}
+.cut{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 
-/* ---------- structure app ---------- */
-#topbar{position:sticky; top:0; z-index:30; background:var(--ink); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px;}
-#topbar .brand{font-weight:700; letter-spacing:.02em;}
-#topbar .sub{font-size:12px; opacity:.75;}
-#topbar button.back{background:none; border:none; color:#fff; font-size:22px; padding:2px 8px 2px 0; line-height:1;}
-.badge-mode{margin-left:auto; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; padding:4px 10px; border-radius:999px; background:#fff; color:var(--ink);}
-.badge-mode.sortie{background:#f3c34e;}
-
-#tabs{position:sticky; top:46px; z-index:29; display:flex; background:var(--card); border-bottom:1px solid var(--line);}
-#tabs button{flex:1; border:none; background:none; padding:11px 4px; font-weight:600; color:var(--ink-soft); border-bottom:3px solid transparent;}
-#tabs button.on{color:var(--accent); border-bottom-color:var(--accent);}
-
-main{padding:14px 12px 110px; max-width:760px; margin:0 auto;}
-.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:12px;}
-.card h3{margin:0 0 4px; font-size:15px;}
-.muted{color:var(--ink-soft); font-size:13px;}
+/* ---------- champs ---------- */
+input[type=text],input[type=date],input[type=email],input[type=tel],textarea,select{
+  width:100%; border:1.5px solid transparent; border-radius:var(--r-s); padding:11px 12px; background:var(--fill); transition:border-color .15s, background .15s;
+}
+input:focus,textarea:focus,select:focus{outline:none; border-color:var(--accent); background:#fff;}
+textarea{resize:none; min-height:44px; field-sizing:content;}
+label.fl{display:block; font-size:12.5px; font-weight:600; color:var(--ink-2); margin:14px 0 6px;}
 .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
 
-.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:10px; border:1px solid var(--line); background:#fff; padding:11px 14px; font-weight:600;}
-.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff;}
-.btn.ghost{background:transparent;}
-.btn.danger{color:var(--danger); border-color:#eccfca;}
+/* ---------- en-tête ---------- */
+#head{position:sticky; top:0; z-index:30; background:rgba(255,255,255,.9); backdrop-filter:saturate(1.6) blur(14px); -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--line);}
+#topbar{display:flex; align-items:center; gap:10px; padding:9px 14px; min-height:56px; max-width:760px; margin:0 auto;}
+.tb-txt{flex:1; min-width:0;}
+#topbar .brand{font-weight:700; font-size:16px; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#topbar .sub{font-size:12.5px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+#topbar .sub:empty{display:none;}
+.round{width:38px; height:38px; flex:none; display:inline-flex; align-items:center; justify-content:center; border:none; border-radius:50%; background:var(--fill); color:var(--ink);}
+.round:active{background:var(--line);}
+.badge-mode{flex:none; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:5px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent);}
+.badge-mode.sortie{background:var(--sortie-soft); color:var(--sortie);}
+
+#tabs{padding:0 14px 10px; max-width:760px; margin:0 auto;}
+.seg3{display:flex; background:var(--fill); border-radius:12px; padding:3px;}
+.seg3 button{flex:1; border:none; background:none; padding:8px 4px; border-radius:9px; font-weight:600; font-size:14px; color:var(--ink-2);}
+.seg3 button.on{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.12);}
+
+#rooms{display:flex; gap:8px; overflow-x:auto; padding:0 14px 10px; max-width:760px; margin:0 auto; scrollbar-width:none;}
+#rooms::-webkit-scrollbar{display:none;}
+.room{flex:none; display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font-size:13.5px; font-weight:600; color:var(--ink-2); white-space:nowrap;}
+.room .c{display:inline-flex; font-size:11.5px; font-weight:700; color:var(--ink-3);}
+.room.done .c{color:var(--bon);}
+.room.on{background:var(--ink); border-color:var(--ink); color:#fff;}
+.room.on .c{color:rgba(255,255,255,.72);}
+.room.add{border-style:dashed; color:var(--accent);}
+
+/* ---------- structure ---------- */
+main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
+.card{background:var(--card); border-radius:var(--r); padding:16px; margin-bottom:12px; box-shadow:var(--shadow);}
+.card h3{margin:0 0 4px; font-size:16px; letter-spacing:-.01em;}
+
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:var(--r-s); border:none; background:var(--fill); color:var(--ink); padding:12px 14px; font-weight:600; min-width:0; transition:transform .08s, background .15s;}
+.btn:active{transform:scale(.98);}
+.btn.primary{background:var(--accent); color:#fff;}
+.btn.primary:active{background:var(--accent-d);}
+.btn.soft{background:var(--accent-soft); color:var(--accent);}
+.btn.ghost{background:transparent; color:var(--ink-2);}
+.btn.danger{background:var(--danger-soft); color:var(--danger);}
 .btn.block{width:100%; margin-top:10px;}
-.btn.sm{padding:7px 10px; font-size:13px; border-radius:8px;}
+.btn.sm{padding:7px 11px; font-size:13px; border-radius:10px; gap:5px;}
+.bb-btns{display:flex; gap:8px;}
+.bb-btns .btn{flex:1;}
+.icon-btn{flex:none; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:none; background:none; color:var(--ink-3); border-radius:10px;}
+.icon-btn:active{background:var(--fill);}
+.add-line{display:flex; align-items:center; justify-content:center; gap:6px; border:1.5px dashed #cfd4dc; background:transparent; color:var(--accent); font-weight:600; border-radius:var(--r-s); padding:11px; width:100%; margin-top:6px; font-size:14px;}
+.add-line:active{background:var(--accent-soft);}
 
 /* ---------- accueil ---------- */
-.d-top{display:flex; align-items:center; gap:8px;}
-.d-top b{flex:1; min-width:0; font-size:15px;}
-.tag{font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:3px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
-.tag.sortie{background:#fbf0cf; color:#8a6508;}
-.edl-row{display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:10px; padding:9px 6px 9px 10px; margin-top:8px; cursor:pointer; background:#fff;}
-.edl-row:active{background:var(--paper);}
+.home-head{padding:8px 4px 14px;}
+.home-head h1{margin:0; font-size:27px; letter-spacing:-.025em; line-height:1.15;}
+.home-head p{margin:4px 0 0; color:var(--ink-2);}
+.lg-top{display:flex; align-items:flex-start; gap:12px;}
+.lg-ico{flex:none; width:42px; height:42px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center;}
+.lg-txt{flex:1; min-width:0;}
+.lg-txt b{display:block; font-size:16px; letter-spacing:-.01em; line-height:1.3;}
+.tag{flex:none; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:4px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); white-space:nowrap;}
+.tag.sortie{background:var(--sortie-soft); color:var(--sortie);}
+.edl-row{display:flex; align-items:center; gap:10px; background:var(--fill); border-radius:var(--r-s); padding:10px 4px 10px 12px; margin-top:10px; cursor:pointer;}
+.edl-row:active{background:var(--line);}
 .edl-row .er-main{flex:1; min-width:0; font-size:14px; line-height:1.35;}
-
-/* ---------- feuille d'actions / formulaire ---------- */
-#sheet{position:fixed; inset:0; z-index:65; background:rgba(15,20,25,.55); display:flex; align-items:flex-end; justify-content:center;}
-.sheet-box{background:var(--card); width:100%; max-width:760px; max-height:90vh; overflow:auto; border-radius:16px 16px 0 0; padding:16px 14px calc(14px + env(safe-area-inset-bottom));}
-.sheet-box h3{margin:0 0 4px; font-size:16px;}
+.mini{height:4px; border-radius:99px; background:#dde1e8; overflow:hidden; margin:6px 0 4px;}
+.mini i{display:block; height:100%; background:var(--accent); border-radius:99px;}
+.mini.full i{background:var(--bon);}
 
 /* ---------- inventaire ---------- */
-details.sec{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); margin-bottom:10px; overflow:hidden;}
-details.sec>summary{list-style:none; display:flex; align-items:center; gap:10px; padding:12px 12px; font-weight:700; cursor:pointer;}
-details.sec>summary::-webkit-details-marker{display:none;}
-details.sec>summary .caret{transition:transform .15s; font-size:12px; color:var(--ink-soft);}
-details.sec[open]>summary .caret{transform:rotate(90deg);}
-summary input.sec-title{border:none; background:transparent; font-weight:700; font-size:15px; padding:4px 2px; flex:1; min-width:40px;}
-summary input.sec-title:focus{outline:1px dashed var(--accent); border-radius:4px;}
-.count-pill{font-size:11px; font-weight:700; background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:3px 9px; white-space:nowrap;}
-.count-pill.done{background:#e2f1e3; color:var(--bon);}
-.sec-body{padding:2px 10px 12px;}
-.grp{margin-top:10px;}
-.grp-head{display:flex; align-items:center; gap:8px; margin-bottom:6px;}
-.grp-head input{border:none; background:transparent; font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); padding:4px 2px; flex:1;}
-.grp-head input:focus{outline:1px dashed var(--accent); border-radius:4px;}
-.icon-btn{border:none; background:none; color:var(--ink-soft); font-size:16px; padding:6px; border-radius:8px; line-height:1;}
-.icon-btn:active{background:var(--paper);}
+.sec-head{display:flex; align-items:center; gap:8px; margin:0 2px 12px;}
+.sec-head h2{flex:1; min-width:0; margin:0; font-size:22px; font-weight:700; letter-spacing:-.02em; line-height:1.2;}
+.sec-head input.sec-title{flex:1; min-width:0; font-size:17px; font-weight:700; background:#fff; padding:9px 11px;}
+.count-pill{flex:none; font-size:12px; font-weight:700; background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:4px 10px; white-space:nowrap;}
+.count-pill.done{background:#dcfce7; color:#15803d;}
+.grp{margin-top:20px;}
+.grp-head{display:flex; align-items:center; gap:6px; margin:0 4px 8px;}
+.grp-head .t{flex:1; font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-2);}
+.grp-head input{flex:1; font-size:13px; font-weight:700; background:#fff; padding:8px 10px;}
 
-.item{border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px; background:#fff;}
-.item.deg{border-color:#e7b3ab; background:#fdf4f2;}
-.item .l1{display:flex; gap:6px; align-items:center;}
-.item .l1 input.nom{flex:1; border:none; background:transparent; font-weight:600; padding:5px 2px; min-width:30px;}
-.item .l1 input.nom:focus{outline:1px dashed var(--accent); border-radius:4px;}
-.item input.desc{border:none; background:transparent; width:100%; font-size:13px; color:var(--ink-soft); padding:3px 2px;}
-.item input.desc::placeholder{color:#b9b4a8;}
-.item input.desc:focus{outline:1px dashed var(--accent); border-radius:4px;}
-.pill-entree{display:inline-block; font-size:12px; background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:3px 10px; margin:6px 0 2px; color:var(--ink-soft);}
+.item{position:relative; background:var(--card); border-radius:14px; padding:10px 12px 12px 15px; margin-bottom:8px; box-shadow:var(--shadow); overflow:hidden;}
+.item::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:transparent; transition:background .15s;}
+.item.s-Neuf::before{background:var(--neuf);}
+.item.s-Bon::before{background:var(--bon);}
+.item.s-Usage::before{background:var(--usage);}
+.item.s-Mauvais::before{background:var(--mauvais);}
+.item.s-NC::before{background:var(--nc);}
+.item.deg{background:#fff6f5; box-shadow:inset 0 0 0 1.5px #fecaca, var(--shadow);}
+.item .l1{display:flex; gap:6px; align-items:center; min-height:36px;}
+.item .nom{flex:1; min-width:0; font-weight:600; font-size:15px; overflow-wrap:anywhere;}
+.item input.nom{padding:8px 10px;}
+.item div.desc{font-size:13px; color:var(--ink-2);}
+.item input.desc{margin-top:6px; padding:8px 10px; font-size:13.5px;}
+.photo-btn{width:auto; min-width:36px; padding:0 9px; gap:5px; color:var(--ink-2); background:var(--fill);}
+.photo-btn .n{font-size:12.5px; font-weight:700; color:var(--accent);}
+.pill-entree{display:inline-block; font-size:12.5px; background:var(--fill); border-radius:8px; padding:4px 9px; margin-top:8px; color:var(--ink-2);}
 .pill-entree b{color:var(--ink);}
-.obs-entree{font-size:12px; font-style:italic; color:var(--ink-soft); margin:2px 0 0;}
-.chips{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
-.chip{flex:1 1 0; min-width:54px; border-radius:8px; border:1.5px solid var(--line); background:#fff; color:var(--ink-soft); font-size:12px; font-weight:700; letter-spacing:.02em; padding:9px 2px; text-align:center;}
-.chip.c-Neuf.on{background:var(--neuf); border-color:var(--neuf); color:#fff;}
-.chip.c-Bon.on{background:var(--bon); border-color:var(--bon); color:#fff;}
-.chip.c-Usage.on{background:var(--usage); border-color:var(--usage); color:#fff;}
-.chip.c-Mauvais.on{background:var(--mauvais); border-color:var(--mauvais); color:#fff;}
-.chip.c-NC.on{background:var(--nc); border-color:var(--nc); color:#fff;}
-.item textarea.obs{margin-top:8px; font-size:13px;}
-.thumbs{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
-.thumbs img{width:58px; height:58px; object-fit:cover; border-radius:8px; border:1px solid var(--line);}
-.thumbs.entree img{width:46px; height:46px; border-color:#cdb87f;}
-.lab-mini{font-size:11px; color:var(--ink-soft); margin-top:8px; font-weight:600;}
-.photo-btn{position:relative;}
-.photo-btn .n{position:absolute; top:-4px; right:-2px; background:var(--accent); color:#fff; font-size:10px; font-weight:700; border-radius:999px; padding:1px 5px;}
-.add-line{border:1.5px dashed var(--line); background:transparent; color:var(--accent); font-weight:600; border-radius:10px; padding:9px; width:100%; margin-top:4px; font-size:13px;}
+.obs-entree{font-size:12.5px; font-style:italic; color:var(--ink-2); margin:5px 2px 0;}
+.chips{display:flex; gap:5px; margin-top:10px;}
+.chip{flex:1 1 0; min-width:0; height:42px; border-radius:10px; border:none; background:var(--fill); color:var(--ink-2); font-size:12.5px; font-weight:700; padding:0 2px; transition:background .12s, color .12s, transform .08s;}
+.chip:active{transform:scale(.95);}
+.chip.c-Neuf.on{background:var(--neuf); color:#fff;}
+.chip.c-Bon.on{background:var(--bon); color:#fff;}
+.chip.c-Usage.on{background:var(--usage); color:#fff;}
+.chip.c-Mauvais.on{background:var(--mauvais); color:#fff;}
+.chip.c-NC.on{background:var(--nc); color:#fff;}
+.item .l1{gap:4px;}
+.item textarea.obs{margin-top:8px; font-size:14px;}
+.thumbs{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+.thumbs img{width:62px; height:62px; object-fit:cover; border-radius:10px; cursor:pointer;}
+.thumbs.entree{margin-top:6px;}
+.thumbs.entree img{width:48px; height:48px; outline:2px solid #f3d27a; outline-offset:-2px;}
+.lab-mini{font-size:11.5px; color:var(--ink-2); margin-top:10px; font-weight:600;}
+.sec-nav{display:flex; gap:8px; margin-top:20px;}
+.sec-nav .btn{flex:1;}
 
 /* ---------- compteurs ---------- */
-.compteur .l1{display:flex; gap:8px; align-items:center;}
+.compteur{background:var(--fill); border-radius:14px; padding:12px; margin-top:10px;}
+.compteur input,.compteur textarea{background:#fff;}
+.compteur .l1{display:flex; gap:6px; align-items:center;}
 .compteur .l1 input{flex:1; font-weight:600;}
+.compteur .photo-btn{background:#fff;}
 
 /* ---------- clôture / signatures ---------- */
-.sig-wrap{border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;}
-.sig-wrap canvas{display:block; width:100%; height:170px; touch-action:none; background:repeating-linear-gradient(#fff,#fff 41px,#f1efe8 42px);}
-.sig-head{display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:1px solid var(--line); background:var(--paper); font-size:13px; font-weight:600;}
-.check-line{display:flex; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--paper);}
+.sig-wrap{border:1.5px solid var(--line); border-radius:14px; overflow:hidden; background:#fff;}
+.sig-wrap canvas{display:block; width:100%; height:170px; touch-action:none; background:repeating-linear-gradient(#fff,#fff 41px,#eef0f4 42px);}
+.sig-head{display:flex; align-items:center; justify-content:space-between; padding:7px 8px 7px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:600; color:var(--ink-2);}
+.check-line{display:flex; align-items:center; gap:12px; padding:11px 4px; border-bottom:1px solid var(--fill);}
 .check-line input{width:22px; height:22px; accent-color:var(--accent);}
 
 /* ---------- barre basse ---------- */
-#bottombar{position:fixed; bottom:0; left:0; right:0; z-index:30; background:var(--card); border-top:1px solid var(--line); padding:8px 12px calc(8px + env(safe-area-inset-bottom));}
-#bottombar .inner{max-width:760px; margin:0 auto;}
-.progress-line{display:flex; justify-content:space-between; font-size:12px; color:var(--ink-soft); margin-bottom:5px;}
-.progress-track{height:6px; border-radius:999px; background:var(--paper); overflow:hidden; margin-bottom:8px;}
-.progress-fill{height:100%; background:var(--accent); width:0%; transition:width .2s;}
-.bb-btns{display:flex; gap:8px;}
-.bb-btns .btn{flex:1; padding:10px 6px; font-size:14px;}
+#bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; padding:0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events:none;}
+#bottombar .inner{pointer-events:auto; max-width:740px; margin:0 auto; background:rgba(255,255,255,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:18px; padding:10px 12px 12px; box-shadow:0 8px 28px rgba(16,24,40,.14);}
+.progress-line{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--ink-2); margin-bottom:6px; font-weight:500;}
+#saveState{margin-right:8px; color:var(--bon); font-weight:600;}
+#saveState.ko{color:var(--danger);}
+#saveState.wait{color:var(--ink-3);}
+.progress-track{height:6px; border-radius:999px; background:var(--fill); overflow:hidden; margin-bottom:10px;}
+.progress-fill{height:100%; background:var(--accent); width:0%; border-radius:999px; transition:width .25s;}
 
-/* ---------- lightbox ---------- */
-#lightbox{position:fixed; inset:0; z-index:60; background:rgba(15,20,25,.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px;}
-#lightbox img{max-width:100%; max-height:75vh; border-radius:10px;}
+/* ---------- visionneuse photo ---------- */
+#lightbox{position:fixed; inset:0; z-index:60; background:rgba(10,14,20,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:18px;}
+#lightbox img{max-width:100%; max-height:75vh; border-radius:12px;}
 #lightbox .btn{background:#fff;}
 
-/* ---------- toast ---------- */
-#toast{position:fixed; left:50%; transform:translateX(-50%); bottom:96px; background:var(--ink); color:#fff; padding:10px 16px; border-radius:999px; font-size:13px; z-index:70; opacity:0; transition:opacity .25s; pointer-events:none; max-width:88vw; text-align:center;}
-#toast.show{opacity:1;}
+/* ---------- message ---------- */
+#toast{position:fixed; left:50%; transform:translate(-50%,-8px); top:calc(var(--head-h) + 10px); width:max-content; background:rgba(17,24,39,.95); color:#fff; padding:11px 16px; border-radius:14px; font-size:13.5px; font-weight:500; z-index:70; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; max-width:88vw; text-align:center; box-shadow:0 8px 24px rgba(0,0,0,.2);}
+#toast.show{opacity:1; transform:translate(-50%,0);}
+
+/* ---------- feuille d'actions / formulaire ---------- */
+#sheet{position:fixed; inset:0; z-index:65; background:rgba(10,14,20,.45); display:flex; align-items:flex-end; justify-content:center; animation:fade .18s;}
+.sheet-box{background:var(--card); width:100%; max-width:760px; max-height:90vh; overflow:auto; border-radius:22px 22px 0 0; padding:8px 16px calc(16px + env(safe-area-inset-bottom)); animation:up .22s cubic-bezier(.2,.8,.2,1);}
+.grab{width:38px; height:4px; border-radius:99px; background:var(--line); margin:4px auto 14px;}
+.sheet-box h3{margin:0 0 4px; font-size:17px; letter-spacing:-.01em;}
+#shBtns .btn{justify-content:flex-start; padding:14px;}
+#shBtns .btn.primary{justify-content:center;}
+@keyframes fade{from{opacity:0;}}
+@keyframes up{from{transform:translateY(28px); opacity:.5;}}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important;} }
 
 /* ================= RAPPORT IMPRESSION ================= */
 #report{display:none;}
 @media print{
   @page{size:A4; margin:11mm;}
   body{background:#fff;}
-  #app,#topbar,#tabs,#bottombar,#toast,#lightbox,#sheet{display:none!important;}
+  #app,#head,#topbar,#tabs,#rooms,#bottombar,#toast,#lightbox,#sheet{display:none!important;}
   #report{display:block; font-family:Georgia,"Times New Roman",serif; color:#111; font-size:10.5px; line-height:1.35;}
 }
 #report h1{font-size:16px; text-align:center; letter-spacing:.04em; margin:0 0 2px; text-transform:uppercase;}
@@ -182,30 +232,34 @@ summary input.sec-title:focus{outline:1px dashed var(--accent); border-radius:4p
 </head>
 <body>
 
-<div id="topbar">
-  <button class="back hidden" id="btnBack" data-act="back" aria-label="Retour">←</button>
-  <div>
-    <div class="brand" id="tbTitle">État des lieux</div>
-    <div class="sub" id="tbSub">Entrée & sortie · meublé ou vide</div>
+<header id="head">
+  <div id="topbar">
+    <button class="round hidden" id="btnBack" data-act="back" data-ic="back" aria-label="Retour"></button>
+    <div class="tb-txt">
+      <div class="brand" id="tbTitle">État des lieux</div>
+      <div class="sub" id="tbSub"></div>
+    </div>
+    <span class="badge-mode hidden" id="tbMode"></span>
   </div>
-  <span class="badge-mode hidden" id="tbMode"></span>
-</div>
-
-<div id="tabs" class="hidden">
-  <button data-tab="infos">Infos</button>
-  <button data-tab="inventaire" class="on">Inventaire</button>
-  <button data-tab="cloture">Clôture</button>
-</div>
+  <div id="tabs" class="hidden">
+    <div class="seg3">
+      <button data-tab="infos">Infos</button>
+      <button data-tab="inventaire" class="on">Inventaire</button>
+      <button data-tab="cloture">Clôture</button>
+    </div>
+  </div>
+  <nav id="rooms" class="hidden" aria-label="Pièces"></nav>
+</header>
 
 <main id="app"></main>
 
 <div id="bottombar" class="hidden">
   <div class="inner">
-    <div class="progress-line"><span id="pgLabel">0 / 0 éléments renseignés</span><span id="pgPct">0 %</span></div>
+    <div class="progress-line"><span id="pgLabel">0 / 0 éléments renseignés</span><span><span id="saveState"></span><span id="pgPct">0 %</span></span></div>
     <div class="progress-track"><div class="progress-fill" id="pgFill"></div></div>
     <div class="bb-btns">
-      <button class="btn" data-act="share">📤 Sauvegarde</button>
-      <button class="btn primary" data-act="print">🖨 PDF</button>
+      <button class="btn" data-act="share" data-ic="share">Sauvegarde</button>
+      <button class="btn primary" data-act="print" data-ic="print">PDF</button>
     </div>
   </div>
 </div>
@@ -215,15 +269,16 @@ summary input.sec-title:focus{outline:1px dashed var(--accent); border-radius:4p
 <div id="lightbox" class="hidden">
   <img id="lbImg" alt="Photo">
   <div style="display:flex; gap:10px;">
-    <button class="btn danger" id="lbDel" data-act="lb-del">Supprimer la photo</button>
+    <button class="btn danger" id="lbDel" data-act="lb-del" data-ic="trash">Supprimer</button>
     <button class="btn" data-act="lb-close">Fermer</button>
   </div>
 </div>
 
 <div id="sheet" class="hidden" data-act="sheet-close">
   <div class="sheet-box">
+    <div class="grab"></div>
     <h3 id="shTitle"></h3>
-    <p class="muted" id="shText" style="margin:0 0 4px;"></p>
+    <p class="muted" id="shText" style="margin:0 0 6px;"></p>
     <div id="shBody"></div>
     <div id="shBtns"></div>
     <button class="btn block ghost" data-act="sheet-close">Annuler</button>
@@ -248,6 +303,27 @@ let seq = 0;
 const uid = () => "x" + (++seq) + Math.random().toString(36).slice(2,7);
 const $  = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// icônes au trait (dessinées ici : aucune dépendance, tout reste hors-ligne)
+const ICONS = {
+  back:'<path d="M15 18l-6-6 6-6"/>',
+  next:'<path d="M9 18l6-6-6-6"/>',
+  camera:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3"/>',
+  more:'<circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/>',
+  download:'<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.7-7.94 5.5 5.5 0 0 1 10.6-1.2A4.6 4.6 0 0 1 17.5 18M12 21v-8M9 15.5l3-3 3 3"/>',
+  print:'<path d="M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/>',
+  folder:'<path d="M3 7a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
+  entree:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  sortie:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  note:'<path d="M4 5h16v11H9l-5 4z"/>',
+};
+const ic = (n, s=18) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||""}</svg>`;
 const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };   // date locale, pas UTC
 const frDate = iso => { if(!iso) return "____ / ____ / ________"; const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; };
 const firstLine = s => String(s||"").split("\n")[0].trim();
@@ -259,6 +335,7 @@ const oneLine = s => String(s||"").split("\n").map(x=>x.trim()).filter(Boolean).
 
 /* ---------- stockage sur l'appareil : IndexedDB (logements, états des lieux, photos à part) ---------- */
 const OPEN_KEY = "edl_open";            // dossier ouvert, rouvert si Android recharge la page (ex. après l'appareil photo)
+const SEC_KEY = "edl_sec";              // pièce affichée dans l'inventaire, retrouvée après un rechargement
 const OLD_DRAFT_KEY = "edl_app_draft";  // ancien brouillon unique (localStorage), repris au premier lancement
 const gid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 const clone = o => o==null ? o : JSON.parse(JSON.stringify(o));
@@ -393,7 +470,7 @@ function newEDL(mode, type){
    ============================================================ */
 let state = null;
 let tab = "inventaire";
-let openSecs = new Set();
+let curSec = null, editing = false;   // pièce affichée ; mode « modifier la liste »
 let photoTarget = null;
 let lb = { kind:"item", itemId:null, idx:0 };
 let photoIds = new Map();            // photo (data URL) -> clé dans la base, pour l'état des lieux ouvert
@@ -420,16 +497,18 @@ function isDeg(it){
 
 /* ---------- sauvegarde automatique ---------- */
 let saveT=null, dirty=false, saveChain=Promise.resolve(), lastWarn=0;
-function scheduleSave(){ if(!state) return; dirty=true; clearTimeout(saveT); saveT=setTimeout(flushSave, 700); }
+function scheduleSave(){ if(!state) return; dirty=true; saveMark("Enregistrement…","wait"); clearTimeout(saveT); saveT=setTimeout(flushSave, 700); }
 function flushSave(){
   clearTimeout(saveT);
   if(!state || !dirty) return saveChain;
   dirty=false;
   const st=state, ids=photoIds;
-  saveChain = saveChain.then(()=>persist(st, ids, true)).catch(()=>{ if(state===st) dirty=true; warnSave(); });
+  saveChain = saveChain.then(()=>persist(st, ids, true))
+    .then(()=>{ if(state===st && !dirty) saveMark(DB.ok?"Enregistré":"Non enregistré", DB.ok?"":"ko"); })
+    .catch(()=>{ if(state===st){ dirty=true; saveMark("Non enregistré","ko"); } warnSave(); });
   return saveChain;
 }
-function warnSave(){ if(Date.now()-lastWarn<15000) return; lastWarn=Date.now(); toast("⚠ Enregistrement impossible (stockage plein ?). Envoie la sauvegarde sans attendre."); }
+function warnSave(){ if(Date.now()-lastWarn<15000) return; lastWarn=Date.now(); toast("Enregistrement impossible (stockage plein ?). Envoie la sauvegarde sans attendre."); }
 
 // copie de la structure (sans dupliquer les photos) et parcours de toutes les listes de photos
 function shallowEDL(st){
@@ -508,7 +587,8 @@ function openState(st, ids, save){
   normalizeEDL(st);
   if(!st.id) st.id="e"+gid();
   if(!st.logementId) st.logementId="l"+gid();
-  state=st; photoIds=ids||new Map(); openSecs=new Set(); tab="inventaire"; dirty=false;
+  state=st; photoIds=ids||new Map(); tab="inventaire"; dirty=false; editing=false;
+  try{ curSec=sessionStorage.getItem(SEC_KEY); }catch(e){ curSec=null; }
   try{ sessionStorage.setItem(OPEN_KEY, st.id); }catch(e){}
   openEditor();
   if(save){ dirty=true; flushSave(); }
@@ -519,55 +599,67 @@ async function goHome(){ await flushSave(); renderHome(); }
    RENDU — ACCUEIL
    ============================================================ */
 function renderHome(){
-  state=null; photoIds=new Map(); tab="inventaire"; dirty=false;
-  try{ sessionStorage.removeItem(OPEN_KEY); }catch(e){}
-  $("#tabs").classList.add("hidden"); $("#bottombar").classList.add("hidden");
+  state=null; photoIds=new Map(); tab="inventaire"; dirty=false; editing=false;
+  try{ sessionStorage.removeItem(OPEN_KEY); sessionStorage.removeItem(SEC_KEY); }catch(e){}
+  $("#tabs").classList.add("hidden"); $("#rooms").classList.add("hidden"); $("#bottombar").classList.add("hidden");
   $("#btnBack").classList.add("hidden"); $("#tbMode").classList.add("hidden");
-  $("#tbTitle").textContent="État des lieux";
-  $("#tbSub").textContent="Entrée & sortie · meublé ou vide";
+  $("#tbTitle").textContent="État des lieux"; $("#tbSub").textContent="";
+  $("#app").className="";
   $("#app").innerHTML = `
+    <div class="home-head"><h1>Mes logements</h1><p id="homeCount">&nbsp;</p></div>
     <div id="homeList"></div>
-    <button class="add-line" data-act="lg-add" style="padding:13px; font-size:14px; margin-bottom:12px;">+ Ajouter un logement</button>
+    <button class="add-line" data-act="lg-add" style="margin:0 0 14px; padding:14px;">${ic("plus")} Ajouter un logement</button>
     <div class="card">
       <h3>Sauvegardes</h3>
-      <p class="muted">Un fichier de sauvegarde contient l'état des lieux complet avec ses photos. Envoie-le sur Google Drive pour le conserver, ou ouvre-le ici pour le récupérer sur ce téléphone.</p>
-      <button class="btn block" data-act="import">📂 Ouvrir une sauvegarde…</button>
-      <button class="btn block" data-act="share-all">📤 Tout sauvegarder (Drive…)</button>
+      <p class="muted" style="margin:0;">Un fichier de sauvegarde contient l'état des lieux complet avec ses photos. Envoie-le sur Google Drive pour le conserver, ou ouvre-le ici pour le récupérer sur ce téléphone.</p>
+      <button class="btn block" data-act="import" style="margin-top:14px;">${ic("folder")} Ouvrir une sauvegarde</button>
+      <button class="btn soft block" data-act="share-all">${ic("share")} Tout envoyer sur Drive</button>
     </div>
-    <p class="muted" style="text-align:center; font-size:12px;">Fonctionne hors-ligne · les données restent sur ce téléphone.<span id="usage"></span></p>`;
-  refreshHome();
+    <p class="muted" style="text-align:center; font-size:12px; margin-top:16px;">Fonctionne hors-ligne · les données restent sur ce téléphone.<span id="usage"></span></p>`;
+  setHeadH(); refreshHome();
 }
 async function refreshHome(){
   const box=$("#homeList"); if(!box) return;
   try{ home=await dbAll(); }catch(e){ home={edls:[],lgs:[]}; }
   if(!box.isConnected) return;
-  const warn = DB.ok ? "" : `<div class="card"><h3>⚠ Enregistrement indisponible</h3><p class="muted">Ouverte de cette façon, l'app ne peut rien enregistrer sur l'appareil : tout est perdu à la fermeture. Télécharge le fichier de sauvegarde avant de quitter.</p></div>`;
+  const warn = DB.ok ? "" : `<div class="card"><h3>Enregistrement indisponible</h3><p class="muted">Ouverte de cette façon, l'app ne peut rien enregistrer sur l'appareil : tout est perdu à la fermeture. Télécharge le fichier de sauvegarde avant de quitter.</p></div>`;
   const lgs=[...home.lgs].sort((a,b)=>oneLine(a.adresse||a.nom).localeCompare(oneLine(b.adresse||b.nom),"fr",{numeric:true}));
   const byDate=(a,b)=>(b.date||"").localeCompare(a.date||"") || (b.maj||0)-(a.maj||0);
-  box.innerHTML = warn + (lgs.length
-    ? `<label class="fl" style="margin:6px 4px 8px;">Mes logements</label>` + lgs.map(l=>lgHTML(l, edlsOf(l.id).sort(byDate))).join("")
-    : `<div class="card"><h3>Bienvenue</h3><p class="muted">Commence par ajouter un logement, ou ouvre une sauvegarde (fichier venant de Drive ou d'un autre téléphone).</p></div>`);
+  const nL=lgs.length, nE=home.edls.length, cnt=$("#homeCount");
+  if(cnt) cnt.textContent = nL ? `${nL} logement${nL>1?"s":""} · ${nE} état${nE>1?"s":""} des lieux` : "Aucun logement pour l'instant";
+  box.innerHTML = warn + (nL
+    ? lgs.map(l=>lgHTML(l, edlsOf(l.id).sort(byDate))).join("")
+    : `<div class="card" style="text-align:center; padding:26px 18px;">
+         <div class="lg-ico" style="margin:0 auto 12px; width:52px; height:52px; border-radius:16px;">${ic("home",26)}</div>
+         <h3>Bienvenue</h3>
+         <p class="muted" style="margin:4px 0 0;">Ajoute ton premier logement, ou ouvre une sauvegarde venant de Drive ou d'un autre téléphone.</p>
+       </div>`);
   showUsage();
 }
 function lgHTML(l, list){
   return `<div class="card">
-    <div class="d-top"><b>${esc(l.nom||"Logement")}</b><button class="icon-btn" data-act="lg-more" data-id="${esc(l.id)}" aria-label="Modifier ou supprimer le logement">⋯</button></div>
-    <p class="muted" style="margin:0;">${esc([oneLine(l.adresse), l.proprio&&l.proprio.nom].filter(Boolean).join(" · "))}</p>
+    <div class="lg-top">
+      <div class="lg-ico">${ic("home",20)}</div>
+      <div class="lg-txt"><b>${esc(l.nom||"Logement")}</b><span class="muted">${esc([oneLine(l.adresse), l.proprio&&l.proprio.nom].filter(Boolean).join(" · "))}</span></div>
+      <button class="icon-btn" data-act="lg-more" data-id="${esc(l.id)}" aria-label="Modifier ou supprimer le logement">${ic("more",20)}</button>
+    </div>
     ${list.map(edlRowHTML).join("")}
-    <div class="bb-btns" style="margin-top:10px;">
-      <button class="btn" data-act="lg-entree" data-id="${esc(l.id)}">＋ Entrée</button>
-      <button class="btn" data-act="lg-sortie" data-id="${esc(l.id)}">＋ Sortie</button>
+    <div class="bb-btns" style="margin-top:12px;">
+      <button class="btn soft" data-act="lg-entree" data-id="${esc(l.id)}">${ic("entree")} Entrée</button>
+      <button class="btn soft" data-act="lg-sortie" data-id="${esc(l.id)}">${ic("sortie")} Sortie</button>
     </div>
   </div>`;
 }
 function edlRowHTML(r){
   const entree=r.mode==="entree";
   const signe = r.sig && r.sig.bailleur && r.sig.locataire;
+  const pct = r._n ? Math.round((r._f||0)/r._n*100) : 0;
   return `<div class="edl-row" data-act="open" data-id="${esc(r.id)}">
     <span class="tag ${entree?"":"sortie"}">${entree?"Entrée":"Sortie"}</span>
-    <span class="er-main"><b>${r.date?frDate(r.date):"Sans date"}</b>${r.locataire&&r.locataire.nom?" · "+esc(r.locataire.nom):""}<br>
-      <span class="muted">${r._f||0}/${r._n||0} éléments${r._ph?` · ${r._ph} photo${r._ph>1?"s":""}`:""}${signe?" · signé":""}</span></span>
-    <button class="icon-btn" data-act="edl-more" data-id="${esc(r.id)}" aria-label="Autres actions">⋯</button>
+    <div class="er-main"><b>${r.date?frDate(r.date):"Sans date"}</b>${r.locataire&&r.locataire.nom?" · "+esc(r.locataire.nom):""}
+      <div class="mini ${pct===100?"full":""}"><i style="width:${pct}%"></i></div>
+      <span class="muted" style="font-size:12px;">${r._f||0}/${r._n||0} éléments${r._ph?` · ${r._ph} photo${r._ph>1?"s":""}`:""}${signe?" · signé":""}</span></div>
+    <button class="icon-btn" data-act="edl-more" data-id="${esc(r.id)}" aria-label="Autres actions">${ic("more",20)}</button>
   </div>`;
 }
 async function showUsage(){
@@ -583,7 +675,12 @@ function sheet(title, text, acts, bodyHTML){
   $("#shTitle").textContent=title;
   $("#shText").textContent=text||""; $("#shText").classList.toggle("hidden", !text);
   $("#shBody").innerHTML=bodyHTML||"";
-  $("#shBtns").innerHTML=acts.map((a,i)=>`<button class="btn block ${a.cls||""}" data-act="sheet-do" data-idx="${i}">${esc(a.label)}</button>`).join("");
+  $("#shBtns").innerHTML=acts.map((a,i)=>{
+    const inner=`${a.icon?ic(a.icon):""}<span>${esc(a.label)}</span>`;
+    return a.href
+      ? `<a class="btn block ${a.cls||""}" href="${esc(a.href)}" target="_blank" rel="noopener" data-act="sheet-close" style="text-decoration:none;">${inner}</a>`
+      : `<button class="btn block ${a.cls||""}" data-act="sheet-do" data-idx="${i}">${inner}</button>`;
+  }).join("");
   $("#sheet").classList.remove("hidden");
 }
 function closeSheet(){ $("#sheet").classList.add("hidden"); $("#shBody").innerHTML=""; }
@@ -619,8 +716,8 @@ function lgMore(id){
   const l=findLg(id); if(!l) return;
   const list=edlsOf(id);
   sheet(l.nom||"Logement", oneLine(l.adresse), [
-    { label:"Modifier le logement", fn:()=>lgForm(l) },
-    { label:"Supprimer le logement", cls:"danger", fn: async()=>{
+    { label:"Modifier le logement", icon:"edit", fn:()=>lgForm(l) },
+    { label:"Supprimer le logement", cls:"danger", icon:"trash", fn: async()=>{
       const n=list.length;
       if(!confirm(`Supprimer « ${l.nom||"ce logement"} » de ce téléphone${n?` avec ses ${n} état(s) des lieux et leurs photos`:""} ?${n?"\n\nVérifie d'abord que leurs sauvegardes sont bien sur Drive.":""}`)) return;
       try{ await dbDelLg(id, list.map(e=>e.id)); }catch(e){ warnSave(); }
@@ -657,10 +754,10 @@ function edlMore(id){
   const lab=`${r.mode==="entree"?"Entrée":"Sortie"} du ${r.date?frDate(r.date):"…"}`;
   const withEDL = fn => async()=>{ try{ const {st}=await loadEDL(id); fn(st); }catch(e){ toast("Dossier illisible."); } };
   const acts=[];
-  if(r.mode==="entree") acts.push({ label:"Préparer la sortie (comparatif)", cls:"primary", fn:()=>sortieFrom(id) });
-  acts.push({ label:"📤 Envoyer la sauvegarde (Drive…)", fn:withEDL(shareEDL) });
-  acts.push({ label:"💾 Télécharger le fichier", fn:withEDL(exportJSON) });
-  acts.push({ label:"Supprimer cet état des lieux", cls:"danger", fn: async()=>{
+  if(r.mode==="entree") acts.push({ label:"Préparer la sortie (comparatif)", cls:"primary", icon:"sortie", fn:()=>sortieFrom(id) });
+  acts.push({ label:"Sauvegarder sur Drive", icon:"cloud", fn:withEDL(shareEDL) });
+  acts.push({ label:"Enregistrer le fichier sur cet appareil", icon:"download", fn:withEDL(exportJSON) });
+  acts.push({ label:"Supprimer cet état des lieux", cls:"danger", icon:"trash", fn: async()=>{
     if(!confirm(`Supprimer « ${lab} » et ses photos de ce téléphone ?\n\nVérifie d'abord que sa sauvegarde est bien sur Drive.`)) return;
     try{ await dbDelEDL(id); }catch(e){ warnSave(); }
     refreshHome(); toast("État des lieux supprimé.");
@@ -671,6 +768,8 @@ function edlMore(id){
 /* ============================================================
    RENDU — ÉDITEUR
    ============================================================ */
+function setHeadH(){ document.documentElement.style.setProperty("--head-h", $("#head").offsetHeight+"px"); }
+function saveMark(txt, cls){ const el=$("#saveState"); if(el){ el.textContent=txt; el.className=cls||""; } }
 function openEditor(){
   $("#tabs").classList.remove("hidden"); $("#bottombar").classList.remove("hidden");
   $("#btnBack").classList.remove("hidden");
@@ -679,16 +778,18 @@ function openEditor(){
   m.classList.toggle("sortie", state.mode==="sortie");
   $("#tbTitle").textContent = firstLine(state.bien) || "État des lieux";
   $("#tbSub").textContent = firstLine(state.adresse) || (state.typeLogement==="vide" ? "Location vide" : "Location meublée");
-  if(openSecs.size===0 && state.sections[0]) openSecs.add(state.sections[0].id);
+  if(!state.sections.some(s=>s.id===curSec)) curSec = state.sections[0] ? state.sections[0].id : null;
+  saveMark(DB.ok?"Enregistré":"Non enregistré", DB.ok?"":"ko");
   renderTab();
 }
 function setTab(t){ tab=t; renderTab(); window.scrollTo(0,0); }
 function renderTab(){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  $("#rooms").classList.toggle("hidden", tab!=="inventaire");
   if(tab==="infos") renderInfos();
   else if(tab==="inventaire") renderInventaire();
   else renderCloture();
-  updateProgress();
+  updateProgress(); setHeadH();
 }
 
 /* ---------- onglet Infos ---------- */
@@ -703,7 +804,7 @@ function renderInfos(){
       <div><label class="fl">Date de l'état des lieux</label><input type="date" data-path="date" value="${esc(s.date)}"></div>
       <div><label class="fl">Fait à</label><input type="text" data-path="lieu" value="${esc(s.lieu)}" placeholder="Ville"></div>
     </div>
-    ${sortie?`<label class="fl">Réf. état des lieux d'entrée</label><input type="text" data-path="refEntree" value="${esc(s.refEntree)}" placeholder="ex. 1er février 2024">`:""}
+    ${sortie?`<label class="fl">État des lieux d'entrée du</label><input type="text" data-path="refEntree" value="${esc(s.refEntree)}" placeholder="ex. 01/02/2024">`:""}
   </div>
   <div class="card">
     <h3>Propriétaire</h3>
@@ -725,76 +826,112 @@ function renderInfos(){
   <div class="card">
     <h3>Compteurs</h3>
     <div id="compteurs">${s.compteurs.map(c=>`
-      <div class="compteur" style="border:1px solid var(--line); border-radius:10px; padding:10px; margin-top:10px;">
+      <div class="compteur">
         <div class="l1">
           <input type="text" data-cid="${c.id}" data-cfield="nom" value="${esc(c.nom)}" placeholder="Compteur">
-          <button class="icon-btn photo-btn" data-act="photo-cpt" data-id="${c.id}" aria-label="Photo du compteur">📷${(c.photos||[]).length?`<span class="n">${c.photos.length}</span>`:""}</button>
-          <button class="icon-btn" data-act="del-compteur" data-id="${c.id}" aria-label="Supprimer">🗑</button>
+          <button class="icon-btn photo-btn" data-act="photo-cpt" data-id="${c.id}" aria-label="Photo du compteur">${ic("camera")}${(c.photos||[]).length?`<span class="n">${c.photos.length}</span>`:""}</button>
+          <button class="icon-btn" data-act="del-compteur" data-id="${c.id}" aria-label="Supprimer">${ic("trash")}</button>
         </div>
-        <label class="fl">Relevé entrée</label><input type="text" data-cid="${c.id}" data-cfield="releveEntree" value="${esc(c.releveEntree)}" placeholder="Index : … kWh" ${sortie?'style="background:#f6f4ee;"':''}>
+        <label class="fl">Relevé entrée</label><input type="text" data-cid="${c.id}" data-cfield="releveEntree" value="${esc(c.releveEntree)}" placeholder="Index : … kWh">
         ${sortie?`<label class="fl">Relevé sortie</label><input type="text" data-cid="${c.id}" data-cfield="releveSortie" value="${esc(c.releveSortie)}" placeholder="Index : … kWh">`:""}
         <label class="fl">Informations</label><textarea data-cid="${c.id}" data-cfield="infos" rows="2" placeholder="Type, emplacement, PRM…">${esc(c.infos)}</textarea>
-        ${sortie&&(c.photosEntree||[]).length?`<div class="lab-mini">📷 À l'entrée</div><div class="thumbs entree">${c.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbce" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}
+        ${sortie&&(c.photosEntree||[]).length?`<div class="lab-mini">Photos à l'entrée</div><div class="thumbs entree">${c.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbce" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}
         ${(c.photos||[]).length?`<div class="thumbs">${c.photos.map((p,i)=>`<img src="${p}" data-act="lbc" data-id="${c.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
       </div>`).join("")}
     </div>
-    <button class="add-line" data-act="add-compteur">+ Ajouter un compteur (eau, gaz…)</button>
+    <button class="add-line" data-act="add-compteur" style="margin-top:10px;">${ic("plus",16)} Ajouter un compteur (eau, gaz…)</button>
   </div>`;
 }
 
-/* ---------- onglet Inventaire ---------- */
+/* ---------- onglet Inventaire : une pièce à la fois ---------- */
+const stClass = e => e ? "s-"+(e==="d'Usage" ? "Usage" : e) : "";
+const curSection = () => state.sections.find(s=>s.id===curSec) || state.sections[0] || null;
+// éléments de la pièce encore sans état (et, à la sortie, qui ont un état d'entrée à reprendre)
+function bulkTodo(sec){
+  const k=fieldEtat(), sortie=state.mode==="sortie";
+  return sec.groupes.flatMap(g=>g.items).filter(it=>!it[k] && (!sortie || it.etatEntree));
+}
 function itemHTML(it){
   const sortie = state.mode==="sortie";
-  const cur = it[fieldEtat()];
-  const obs = it[fieldObs()];
+  const cur = it[fieldEtat()], obs = it[fieldObs()], deg = isDeg(it);
+  const showObs = !!obs || deg || cur==="Mauvais";
+  const nPh = it.photos.length;
   return `
-  <div class="item ${isDeg(it)?"deg":""}" data-item="${it.id}">
+  <div class="item ${stClass(cur)} ${deg?"deg":""}" data-item="${it.id}">
     <div class="l1">
-      <input class="nom" type="text" data-id="${it.id}" data-field="nom" value="${esc(it.nom)}" placeholder="Élément">
-      <button class="icon-btn photo-btn" data-act="photo" data-id="${it.id}" aria-label="Photo">📷${it.photos.length?`<span class="n">${it.photos.length}</span>`:""}</button>
-      <button class="icon-btn" data-act="del-item" data-id="${it.id}" aria-label="Supprimer">🗑</button>
+      ${editing
+        ? `<input class="nom" type="text" data-id="${it.id}" data-field="nom" value="${esc(it.nom)}" placeholder="Élément">`
+        : `<div class="nom">${esc(it.nom) || `<span class="muted">Sans nom</span>`}</div>`}
+      <button class="icon-btn obs-add ${showObs?"hidden":""}" data-act="obs-open" aria-label="${sortie?"Ajouter une dégradation ou une observation":"Ajouter une observation"}">${ic("note")}</button>
+      <button class="icon-btn photo-btn" data-act="photo" data-id="${it.id}" aria-label="Ajouter une photo">${ic("camera")}${nPh?`<span class="n">${nPh}</span>`:""}</button>
+      ${editing?`<button class="icon-btn" data-act="del-item" data-id="${it.id}" aria-label="Supprimer">${ic("trash")}</button>`:""}
     </div>
-    <input class="desc" type="text" data-id="${it.id}" data-field="desc" value="${esc(it.desc)}" placeholder="Description (facultatif)">
-    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}</div>${it.obsEntree?`<div class="obs-entree">↪ ${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="lab-mini">📷 À l'entrée</div><div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
-    <div class="chips">${ETATS.map(e=>`<button class="chip ${chipClass(e)} ${cur===e?"on":""}" data-act="etat" data-id="${it.id}" data-val="${esc(e)}">${e==="NC"?"NC":esc(e)}</button>`).join("")}</div>
-    <textarea class="obs" data-id="${it.id}" data-field="${sortie?"obs":"obsEntree"}" rows="1" placeholder="${sortie?"Dégradations / observations":"Observations"}">${esc(obs)}</textarea>
-    ${it.photos.length?`<div class="thumbs">${it.photos.map((p,i)=>`<img src="${p}" data-act="lb" data-id="${it.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
+    ${editing
+      ? `<input class="desc" type="text" data-id="${it.id}" data-field="desc" value="${esc(it.desc)}" placeholder="Description (facultatif)">`
+      : (it.desc?`<div class="desc">${esc(it.desc)}</div>`:"")}
+    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}</div>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
+    <div class="chips">${ETATS.map(e=>`<button class="chip ${chipClass(e)} ${cur===e?"on":""}" data-act="etat" data-id="${it.id}" data-val="${esc(e)}">${esc(e)}</button>`).join("")}</div>
+    <textarea class="obs ${showObs?"":"hidden"}" data-id="${it.id}" data-field="${sortie?"obs":"obsEntree"}" rows="1" placeholder="${sortie?"Dégradations / observations":"Observations"}">${esc(obs)}</textarea>
+    ${nPh?`<div class="thumbs">${it.photos.map((p,i)=>`<img src="${p}" data-act="lb" data-id="${it.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
   </div>`;
 }
-function sectionHTML(sec){
-  const {t,f}=secStats(sec);
-  return `
-  <details class="sec" data-sec="${sec.id}" ${openSecs.has(sec.id)?"open":""}>
-    <summary>
-      <span class="caret">▶</span>
-      <input class="sec-title" type="text" data-sid="${sec.id}" value="${esc(sec.titre)}">
-      <span class="count-pill ${f===t&&t>0?"done":""}" data-badge="${sec.id}">${f}/${t}</span>
-      <button class="icon-btn" data-act="del-sec" data-id="${sec.id}" aria-label="Supprimer la pièce">🗑</button>
-    </summary>
-    <div class="sec-body">
-      ${sec.groupes.map(g=>`
-        <div class="grp" data-grp="${g.id}">
-          <div class="grp-head">
-            <input type="text" data-gid="${g.id}" value="${esc(g.titre)}" placeholder="Catégorie (facultatif)">
-            <button class="icon-btn" data-act="del-grp" data-id="${g.id}" aria-label="Supprimer la catégorie">🗑</button>
-          </div>
-          ${g.items.map(itemHTML).join("")}
-          <button class="add-line" data-act="add-item" data-id="${g.id}">+ Élément</button>
-        </div>`).join("")}
-      <button class="add-line" data-act="add-grp" data-id="${sec.id}" style="border-style:solid; margin-top:10px;">+ Catégorie</button>
-    </div>
-  </details>`;
+function renderRooms(center){
+  const sec=curSection();
+  $("#rooms").innerHTML = state.sections.map(s=>{
+    const {t,f}=secStats(s), done=t>0&&f===t;
+    return `<button class="room ${sec&&s.id===sec.id?"on":""} ${done?"done":""}" data-act="goto-sec" data-id="${s.id}">${esc(s.titre||"Sans titre")}<span class="c">${done?ic("check",14):`${f}/${t}`}</span></button>`;
+  }).join("") + (editing?`<button class="room add" data-act="add-sec">${ic("plus",15)} Pièce</button>`:"");
+  if(center){ const on=$("#rooms .room.on"); if(on) $("#rooms").scrollLeft = Math.max(0, on.offsetLeft - ($("#rooms").clientWidth - on.offsetWidth)/2); }
+}
+function bulkHTML(sec){
+  const n=bulkTodo(sec).length; if(!n || editing) return "";
+  return `<button class="btn soft block" data-act="bulk" style="margin:0;">${ic("check")} ${state.mode==="sortie"?"Identique à l'entrée":"Tout marquer « Bon »"} <span style="font-weight:500; opacity:.75;">· ${n} restant${n>1?"s":""}</span></button>`;
 }
 function renderInventaire(){
-  $("#app").innerHTML = state.sections.map(sectionHTML).join("") +
-    `<button class="add-line" data-act="add-sec" style="padding:13px; font-size:14px;">+ Ajouter une pièce / zone</button>`;
+  const sec=curSection();
+  if(sec) curSec=sec.id;
+  renderRooms(true);
+  if(!sec){
+    $("#app").innerHTML = `<div class="card"><h3>Aucune pièce</h3><p class="muted">Ajoute une première pièce pour commencer l'inventaire.</p><button class="btn primary block" data-act="add-sec">${ic("plus")} Ajouter une pièce</button></div>`;
+    return;
+  }
+  const {t,f}=secStats(sec), i=state.sections.indexOf(sec), prev=state.sections[i-1], next=state.sections[i+1];
+  $("#app").innerHTML = `
+    <div class="sec-head">
+      ${editing
+        ? `<input class="sec-title" type="text" data-sid="${sec.id}" value="${esc(sec.titre)}" placeholder="Nom de la pièce">`
+        : `<h2>${esc(sec.titre||"Sans titre")}</h2><span class="count-pill ${f===t&&t>0?"done":""}" id="secCount">${f}/${t}</span>`}
+      <button class="btn sm ${editing?"primary":""}" data-act="edit-toggle">${editing?`${ic("check",15)} Terminé`:`${ic("edit",15)} Modifier`}</button>
+    </div>
+    <div id="bulkBox">${bulkHTML(sec)}</div>
+    ${sec.groupes.map(g=>`
+      <div class="grp" data-grp="${g.id}">
+        ${editing
+          ? `<div class="grp-head"><input type="text" data-gid="${g.id}" value="${esc(g.titre)}" placeholder="Catégorie (facultatif)"><button class="icon-btn" data-act="del-grp" data-id="${g.id}" aria-label="Supprimer la catégorie">${ic("trash")}</button></div>`
+          : (g.titre?`<div class="grp-head"><span class="t">${esc(g.titre)}</span></div>`:"")}
+        ${g.items.map(itemHTML).join("")}
+        ${editing?`<button class="add-line" data-act="add-item" data-id="${g.id}">${ic("plus",16)} Élément</button>`:""}
+      </div>`).join("")}
+    ${editing?`
+      <button class="add-line" data-act="add-grp" data-id="${sec.id}" style="margin-top:16px;">${ic("plus",16)} Catégorie</button>
+      <button class="btn danger block" data-act="del-sec" data-id="${sec.id}" style="margin-top:16px;">${ic("trash")} Supprimer cette pièce</button>`:""}
+    <div class="sec-nav">
+      ${prev?`<button class="btn" data-act="goto-sec" data-id="${prev.id}">${ic("back")}<span class="cut">${esc(prev.titre||"Précédente")}</span></button>`:""}
+      ${next
+        ? `<button class="btn primary" data-act="goto-sec" data-id="${next.id}"><span class="cut">${esc(next.titre||"Suivante")}</span>${ic("next")}</button>`
+        : `<button class="btn primary" data-tab="cloture"><span class="cut">Clôture</span>${ic("next")}</button>`}
+    </div>`;
 }
 function rerenderItem(id){
   const card = document.querySelector(`[data-item="${id}"]`);
   const f = findItem(id);
-  if(card && f){ card.outerHTML = itemHTML(f.it); }
-  if(f){ const {t,f:done}=secStats(f.sec); const b=document.querySelector(`[data-badge="${f.sec.id}"]`); if(b){ b.textContent=`${done}/${t}`; b.classList.toggle("done", done===t&&t>0);} }
-  updateProgress();
+  if(card && f) card.outerHTML = itemHTML(f.it);
+  if(f && f.sec.id===curSec){
+    const {t,f:done}=secStats(f.sec), b=$("#secCount"), bb=$("#bulkBox");
+    if(b){ b.textContent=`${done}/${t}`; b.classList.toggle("done", done===t&&t>0); }
+    if(bb) bb.innerHTML=bulkHTML(f.sec);
+  }
+  renderRooms(false); updateProgress();
 }
 
 /* ---------- onglet Clôture ---------- */
@@ -826,7 +963,7 @@ function renderCloture(){
     <h3>Vues générales (photos)</h3>
     <p class="muted">Vues d'ensemble des pièces, ajoutées à la fin du rapport.</p>
     ${(s.photosGen||[]).length?`<div class="thumbs" style="margin-top:6px;">${s.photosGen.map((p,i)=>`<img src="${p}" data-act="lbg" data-idx="${i}" style="width:74px;height:74px;" alt="Vue ${i+1}">`).join("")}</div>`:""}
-    <button class="add-line" data-act="photo-gen">📷 Ajouter des photos</button>
+    <button class="add-line" data-act="photo-gen" style="margin-top:10px;">${ic("camera",16)} Ajouter des photos</button>
   </div>
   <div class="card">
     <h3>Signatures sur place</h3>
@@ -844,9 +981,9 @@ function renderCloture(){
   </div>
   <div class="card">
     <h3>Finaliser</h3>
-    <button class="btn primary block" data-act="print" style="padding:14px;">🖨 Générer le rapport PDF</button>
-    <button class="btn block" data-act="share">📤 Envoyer la sauvegarde (Drive…)</button>
-    <button class="btn block ghost" data-act="export">💾 Télécharger la sauvegarde</button>
+    <button class="btn primary block" data-act="print" style="padding:14px;">${ic("print")} Générer le rapport PDF</button>
+    <button class="btn soft block" data-act="share">${ic("cloud")} Sauvegarder sur Drive</button>
+    <button class="btn block ghost" data-act="export">${ic("download")} Enregistrer le fichier sur cet appareil</button>
     <p class="muted" style="margin-top:10px;"><b>PDF</b> : « Imprimer » → « Enregistrer au format PDF », puis choisis Google Drive comme emplacement. C'est le document à remettre au locataire.<br><b>Sauvegarde</b> : le fichier complet avec les photos. Il permet de préparer la sortie depuis un autre téléphone, même des années plus tard.</p>
   </div>`;
   initPad("bailleur"); initPad("locataire");
@@ -935,27 +1072,37 @@ function downloadBlob(blob, name){
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
 const edlName = st => `EDL-${slug(st.adresse||st.bien)}-${st.mode}-${st.date||today()}`;
-function exportJSON(st){
-  st = st || state;
-  const name=edlName(st)+".json";
-  downloadBlob(new Blob([JSON.stringify(st)],{type:"application/json"}), name);
-  toast("Fichier téléchargé : "+name);
+const fmtSize = n => n<1048576 ? Math.max(1,Math.round(n/1024))+" Ko" : (n/1048576).toFixed(1).replace(".",",")+" Mo";
+const DRIVE_URL = "https://drive.google.com/drive/my-drive";
+function exportJSON(st){ st = st || state; saveToDevice(JSON.stringify(st), edlName(st)); }
+// Fichier que le téléphone accepte de passer à une autre appli. Android refuse souvent le type .json :
+// on propose alors le même contenu en .json.txt (l'app rouvre les deux).
+function shareableFile(json, base){
+  if(!navigator.share || !navigator.canShare) return null;
+  for(const [type,name] of [["application/json", base+".json"], ["text/plain", base+".json.txt"]]){
+    const f=new File([json], name, {type});
+    try{ if(navigator.canShare({files:[f]})) return f; }catch(e){}
+  }
+  return null;
 }
-// Partage Android (Drive, mail…). Si le téléphone refuse le type .json, on envoie le même contenu en .json.txt.
-async function shareJSON(json, base){
-  let file=null;
-  if(navigator.canShare){
-    for(const [type,name] of [["application/json", base+".json"], ["text/plain", base+".json.txt"]]){
-      const f=new File([json], name, {type});
-      try{ if(navigator.canShare({files:[f]})){ file=f; break; } }catch(e){}
-    }
-  }
-  if(file){
-    try{ await navigator.share({files:[file], title:base}); return; }
-    catch(e){ if(e && e.name==="AbortError") return; }
-  }
-  downloadBlob(new Blob([json],{type:"application/json"}), base+".json");
-  toast("Partage indisponible ici : fichier téléchargé, à déposer dans Drive.");
+function saveToDevice(json, base){
+  const name=base+".json";
+  downloadBlob(new Blob([json],{type:"application/json"}), name);
+  sheet("Fichier enregistré", `« ${name} » est dans le dossier Téléchargements de cet appareil. Pour le mettre sur Drive : ouvre Drive, touche « + » puis « Importer », et choisis ce fichier.`,
+    [{ label:"Ouvrir Google Drive", cls:"primary", icon:"cloud", href:DRIVE_URL }]);
+}
+// La sauvegarde est préparée d'abord, puis l'envoi part d'un appui direct sur le bouton :
+// Android n'ouvre la liste des applis (Drive, mail…) que dans ce cas.
+function shareJSON(json, base){
+  const file=shareableFile(json, base), size=fmtSize(new Blob([json]).size);
+  const acts=[];
+  if(file) acts.push({ label:"Envoyer vers Drive", cls:"primary", icon:"cloud", fn:()=>{
+    navigator.share({files:[file]}).catch(e=>{ if(e && e.name==="AbortError") return; saveToDevice(json, base); });
+  } });
+  acts.push({ label:"Enregistrer sur cet appareil", cls:file?"":"primary", icon:"download", fn:()=>saveToDevice(json, base) });
+  sheet("Sauvegarde prête", file
+    ? `${size}. Touche « Envoyer vers Drive » : la liste des applis s'ouvre, choisis « Drive » puis « Enregistrer ».`
+    : `${size}. Cet appareil ne propose pas l'envoi direct vers une appli : enregistre le fichier, puis dépose-le dans Drive.`, acts);
 }
 function shareEDL(st){ st = st || state; return shareJSON(JSON.stringify(st), edlName(st)); }
 async function shareAll(){
@@ -1049,7 +1196,7 @@ function buildReport(){
     ? `Le présent état des lieux de sortie est établi de façon contradictoire entre les deux parties lors de la restitution des clés. Il est comparé à l'état des lieux d'entrée${s.refEntree?` du ${esc(s.refEntree)}`:""} afin d'identifier d'éventuelles dégradations imputables au locataire (hors vétusté et usure normale), conformément à l'article 3-2 de la loi du 6 juillet 1989.`
     : `Le présent état des lieux d'entrée est établi de façon contradictoire entre les parties lors de la remise des clés, conformément à l'article 3-2 de la loi n° 89-462 du 6 juillet 1989. Il fait partie intégrante du contrat de location. Le locataire peut demander à le compléter dans les dix jours suivant sa réalisation (et durant le premier mois de chauffe pour les éléments de chauffage).` }</p>`;
 
-  html += `<table class="parties"><tr><td class="pt">🏠 Logement</td><td class="pt">👤 Propriétaire</td><td class="pt">👤 Locataire</td></tr>
+  html += `<table class="parties"><tr><td class="pt">Logement</td><td class="pt">Propriétaire</td><td class="pt">Locataire</td></tr>
     <tr><td>${esc(s.bien)}<br>${esc(s.adresse).replace(/\n/g,"<br>")}</td>
         <td>${esc(s.proprio.nom)}<br>${esc(s.proprio.adresse).replace(/\n/g,"<br>")}<br>${esc(s.proprio.email)}<br>${esc(s.proprio.tel)}</td>
         <td>${esc(s.locataire.nom)}<br>${esc(s.locataire.email)}<br>${esc(s.locataire.tel)}</td></tr></table>`;
@@ -1062,8 +1209,8 @@ function buildReport(){
       const ps=c.photos||[], pe=sortie?(c.photosEntree||[]):[];
       if(ps.length || pe.length){
         let ph="";
-        if(pe.length) ph += `<span class="ph-lab">📷 Entrée :</span>` + pe.map(p=>`<img class="ph-e" src="${p}">`).join("");
-        if(ps.length) ph += (pe.length?`<br><span class="ph-lab">📷 Sortie :</span>`:`<span class="ph-lab">📷</span>`) + ps.map(p=>`<img src="${p}">`).join("");
+        if(pe.length) ph += `<span class="ph-lab">Photos entrée :</span>` + pe.map(p=>`<img class="ph-e" src="${p}">`).join("");
+        if(ps.length) ph += (pe.length?`<br><span class="ph-lab">Photos sortie :</span>`:`<span class="ph-lab">Photos :</span>`) + ps.map(p=>`<img src="${p}">`).join("");
         html += `<tr class="photo-row"><td colspan="${sortie?4:3}">${ph}</td></tr>`;
       }
     });
@@ -1091,13 +1238,13 @@ function buildReport(){
           const showE = isDeg(it) && pe.length;
           if(ps.length || showE){
             let ph="";
-            if(showE) ph += `<span class="ph-lab">📷 Entrée :</span>` + pe.map(p=>`<img class="ph-e" src="${p}">`).join("");
-            if(ps.length) ph += (showE?`<br><span class="ph-lab">📷 Sortie :</span>`:`<span class="ph-lab">📷</span>`) + ps.map(p=>`<img src="${p}">`).join("");
+            if(showE) ph += `<span class="ph-lab">Photos entrée :</span>` + pe.map(p=>`<img class="ph-e" src="${p}">`).join("");
+            if(ps.length) ph += (showE?`<br><span class="ph-lab">Photos sortie :</span>`:`<span class="ph-lab">Photos :</span>`) + ps.map(p=>`<img src="${p}">`).join("");
             html += `<tr class="photo-row"><td colspan="${colspan}">${ph}</td></tr>`;
           }
         }else{
           html += `<tr><td>${esc(it.nom)}</td><td>${esc(it.desc)}</td><td>${etatTxt(it.etatEntree,it.noteEntree)}</td><td>${it.obsEntree?esc(it.obsEntree):""}</td></tr>`;
-          if(ps.length) html += `<tr class="photo-row"><td colspan="${colspan}"><span class="ph-lab">📷</span>${ps.map(p=>`<img src="${p}">`).join("")}</td></tr>`;
+          if(ps.length) html += `<tr class="photo-row"><td colspan="${colspan}"><span class="ph-lab">Photos :</span>${ps.map(p=>`<img src="${p}">`).join("")}</td></tr>`;
         }
       });
     });
@@ -1188,6 +1335,19 @@ document.addEventListener("click", e=>{
     case "sheet-close": if(el.id==="sheet" && e.target!==el) break; closeSheet(); break;
     case "sheet-do": { const a=sheetActs[+el.dataset.idx]; if(!a) break; if(!a.keep) closeSheet(); a.fn(); break; }
 
+    case "goto-sec": curSec=id; try{ sessionStorage.setItem(SEC_KEY, id); }catch(e){} renderInventaire(); window.scrollTo(0,0); break;
+    case "edit-toggle": editing=!editing; renderTab(); break;
+    case "obs-open": { const card=el.closest(".item"), ta=card && card.querySelector("textarea.obs");
+      if(ta){ el.classList.add("hidden"); ta.classList.remove("hidden"); ta.focus(); } break; }
+    case "bulk": { const sec=curSection(); if(!sec) break; const n=bulkTodo(sec).length; if(!n) break; const sortie=state.mode==="sortie";
+      sheet(sortie?"Identique à l'entrée ?":"Tout marquer « Bon » ?",
+        `${n} élément${n>1?"s":""} de « ${sec.titre||"cette pièce"} » encore sans état ${sortie?(n>1?"reprendront leur état d'entrée":"reprendra son état d'entrée"):(n>1?"passeront à « Bon »":"passera à « Bon »")}. Ceux déjà renseignés ne changent pas, et tu peux corriger ensuite élément par élément.`,
+        [{ label:"Confirmer", cls:"primary", icon:"check", fn:()=>{
+          const k=fieldEtat(); bulkTodo(sec).forEach(it=>{ it[k] = sortie ? it.etatEntree : "Bon"; });
+          renderInventaire(); updateProgress(); scheduleSave(); toast(`${n} élément${n>1?"s":""} renseigné${n>1?"s":""}.`);
+        } }]);
+      break; }
+
     case "etat": { const f=findItem(id); if(f){ const k=fieldEtat(); f.it[k] = f.it[k]===el.dataset.val ? "" : el.dataset.val; rerenderItem(id); scheduleSave(); } break; }
     case "photo": photoTarget=id; $("#filePhoto").click(); flushSave(); break;
     case "photo-gen": photoTarget="__gen"; $("#filePhoto").click(); flushSave(); break;
@@ -1211,9 +1371,11 @@ document.addEventListener("click", e=>{
     case "add-grp": { const s=state.sections.find(x=>x.id===id); if(s){ s.groupes.push(G("Nouvelle catégorie",[])); renderInventaire(); scheduleSave(); } break; }
     case "del-grp": { for(const s of state.sections){ const gi=s.groupes.findIndex(x=>x.id===id); if(gi>-1){ const g=s.groupes[gi];
         if(confirm(`Supprimer la catégorie « ${g.titre||"sans titre"} » et ses ${g.items.length} élément(s) ?`)){ s.groupes.splice(gi,1); renderInventaire(); updateProgress(); scheduleSave(); } break; } } break; }
-    case "add-sec": { const s=S("Nouvelle pièce",[G("",[])]); state.sections.push(s); openSecs.add(s.id); renderInventaire(); scheduleSave(); break; }
+    case "add-sec": { const s=S("Nouvelle pièce",[G("",[])]); state.sections.push(s); curSec=s.id; editing=true; renderTab(); window.scrollTo(0,0); scheduleSave();
+        const ti=$(".sec-head input.sec-title"); if(ti){ ti.focus(); ti.select(); } break; }
     case "del-sec": { const si=state.sections.findIndex(x=>x.id===id); if(si>-1){ const s=state.sections[si]; const n=s.groupes.reduce((a,g)=>a+g.items.length,0);
-        if(confirm(`Supprimer « ${s.titre} » et ses ${n} élément(s) ?`)){ state.sections.splice(si,1); renderInventaire(); updateProgress(); scheduleSave(); } } break; }
+        if(confirm(`Supprimer « ${s.titre} » et ses ${n} élément(s) ?`)){ state.sections.splice(si,1); const nb=state.sections[si]||state.sections[si-1];
+          curSec=nb?nb.id:null; editing=false; renderTab(); window.scrollTo(0,0); scheduleSave(); } } break; }
 
     case "add-compteur": state.compteurs.push({id:uid(), nom:"", infos:"", releveEntree:"", releveSortie:"", photos:[]}); renderInfos(); scheduleSave(); break;
     case "del-compteur": { const ci=state.compteurs.findIndex(c=>c.id===id); if(ci>-1 && confirm("Supprimer ce compteur ?")){ state.compteurs.splice(ci,1); renderInfos(); scheduleSave(); } break; }
@@ -1224,11 +1386,6 @@ document.addEventListener("click", e=>{
     case "print": printPDF(); break;
   }
 });
-
-// Empêcher le clic sur les champs du summary de plier/déplier la section
-document.addEventListener("click", e=>{
-  if(e.target.matches("summary input, summary .icon-btn")) e.preventDefault();
-}, true);
 
 document.addEventListener("input", e=>{
   const el=e.target;
@@ -1244,7 +1401,7 @@ document.addEventListener("input", e=>{
   }
   if(el.dataset.id && el.dataset.field){ const f=findItem(el.dataset.id); if(f){ f.it[el.dataset.field]=el.value; scheduleSave(); } return; }
   if(el.dataset.cid){ const c=state.compteurs.find(x=>x.id===el.dataset.cid); if(c){ c[el.dataset.cfield]=el.value; scheduleSave(); } return; }
-  if(el.dataset.sid){ const s=state.sections.find(x=>x.id===el.dataset.sid); if(s){ s.titre=el.value; scheduleSave(); } return; }
+  if(el.dataset.sid){ const s=state.sections.find(x=>x.id===el.dataset.sid); if(s){ s.titre=el.value; scheduleSave(); renderRooms(false); } return; }
   if(el.dataset.gid){ for(const s of state.sections){ const g=s.groupes.find(x=>x.id===el.dataset.gid); if(g){ g.titre=el.value; scheduleSave(); return; } } }
 });
 
@@ -1253,11 +1410,6 @@ document.addEventListener("change", e=>{
   if(el.dataset.restit!==undefined && el.type==="checkbox"){ state.restitCles[el.dataset.restit]=el.checked; scheduleSave(); }
 });
 
-document.addEventListener("toggle", e=>{
-  const d=e.target;
-  if(d.matches && d.matches("details.sec")){ const id=d.dataset.sec; if(d.open) openSecs.add(id); else openSecs.delete(id); }
-}, true);
-
 $("#fileJson").addEventListener("change", e=>{ const f=e.target.files[0]; if(f) importFile(f); e.target.value=""; });
 $("#filePhoto").addEventListener("change", e=>{ if(e.target.files.length) addPhotos([...e.target.files]); e.target.value=""; });
 
@@ -1265,6 +1417,9 @@ $("#filePhoto").addEventListener("change", e=>{ if(e.target.files.length) addPho
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushSave(); });
 window.addEventListener("pagehide", ()=>{ flushSave(); });
 window.addEventListener("beforeunload", e=>{ if(state && !DB.ok){ e.preventDefault(); e.returnValue=""; } });
+
+document.querySelectorAll("[data-ic]").forEach(el=>el.insertAdjacentHTML("afterbegin", ic(el.dataset.ic)));
+window.addEventListener("resize", setHeadH);
 
 (async function boot(){
   try{ await DB.open(); DB.ok=true; }catch(e){ DB.ok=false; }
