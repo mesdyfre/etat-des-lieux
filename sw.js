@@ -1,7 +1,7 @@
 /* État des lieux — fonctionnement hors-ligne.
    L'app est servie depuis le cache du téléphone ; quand il y a du réseau, le cache est rafraîchi
    en arrière-plan et la nouvelle version s'affiche à l'ouverture suivante. */
-const CACHE = "edl-v5";
+const CACHE = "edl-v6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

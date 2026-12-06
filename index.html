@@ -18,10 +18,10 @@
   --head-h:56px;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html,body{margin:0; padding:0;}
+html,body{margin:0; padding:0; overscroll-behavior-y:none;}   /* pas de « tirer pour recharger » en plein état des lieux */
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;}
-button{font:inherit; cursor:pointer; color:inherit;}
-input,textarea,select{font:inherit; color:var(--ink);}
+button{font:inherit; cursor:pointer; color:inherit; -webkit-user-select:none; user-select:none; touch-action:manipulation;}
+input,textarea,select{font:inherit; font-size:16px; color:var(--ink);}
 .ic{flex:none; display:block;}
 .hidden{display:none!important;}
 .muted{color:var(--ink-2); font-size:13px;}
@@ -55,7 +55,7 @@ label.fl{display:block; font-size:12.5px; font-weight:600; color:var(--ink-2); m
 
 #rooms{display:flex; gap:8px; overflow-x:auto; padding:0 14px 10px; max-width:760px; margin:0 auto; scrollbar-width:none;}
 #rooms::-webkit-scrollbar{display:none;}
-.room{flex:none; display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 12px; font-size:13.5px; font-weight:600; color:var(--ink-2); white-space:nowrap;}
+.room{flex:none; display:inline-flex; align-items:center; gap:6px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:9px 13px; font-size:13.5px; font-weight:600; color:var(--ink-2); white-space:nowrap;}
 .room .c{display:inline-flex; font-size:11.5px; font-weight:700; color:var(--ink-3);}
 .room.done .c{color:var(--bon);}
 .room.on{background:var(--ink); border-color:var(--ink); color:#fff;}
@@ -63,7 +63,7 @@ label.fl{display:block; font-size:12.5px; font-weight:600; color:var(--ink-2); m
 .room.add{border-style:dashed; color:var(--accent);}
 
 /* ---------- structure ---------- */
-main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
+main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
 .card{background:var(--card); border-radius:var(--r); padding:16px; margin-bottom:12px; box-shadow:var(--shadow);}
 .card h3{margin:0 0 4px; font-size:16px; letter-spacing:-.01em;}
 
@@ -78,7 +78,7 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 .btn.sm{padding:7px 11px; font-size:13px; border-radius:10px; gap:5px;}
 .bb-btns{display:flex; gap:8px;}
 .bb-btns .btn{flex:1;}
-.icon-btn{flex:none; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border:none; background:none; color:var(--ink-3); border-radius:10px;}
+.icon-btn{flex:none; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border:none; background:none; color:#6b7280; border-radius:10px;}
 .icon-btn:active{background:var(--fill);}
 .add-line{display:flex; align-items:center; justify-content:center; gap:6px; border:1.5px dashed #cfd4dc; background:transparent; color:var(--accent); font-weight:600; border-radius:var(--r-s); padding:11px; width:100%; margin-top:6px; font-size:14px;}
 .add-line:active{background:var(--accent-soft);}
@@ -124,7 +124,7 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 .item input.nom{padding:8px 10px;}
 .item div.desc{font-size:13px; color:var(--ink-2);}
 .item input.desc{margin-top:6px; padding:8px 10px; font-size:13.5px;}
-.photo-btn{width:auto; min-width:36px; padding:0 9px; gap:5px; color:var(--ink-2); background:var(--fill);}
+.photo-btn{width:auto; min-width:40px; padding:0 9px; gap:5px; color:var(--ink-2); background:var(--fill);}
 .photo-btn .n{font-size:12.5px; font-weight:700; color:var(--accent);}
 .pill-entree{display:inline-block; font-size:12.5px; background:var(--fill); border-radius:8px; padding:4px 9px; margin-top:8px; color:var(--ink-2);}
 .pill-entree b{color:var(--ink);}
@@ -139,11 +139,11 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 .chip.c-NC.on{background:var(--nc); color:#fff;}
 .item .l1{gap:4px;}
 .item textarea.obs{margin-top:8px; font-size:14px;}
-.qte{flex:none; display:inline-flex; align-items:center; background:var(--fill); border-radius:10px; height:36px;}
-.qte button{width:30px; height:36px; border:none; background:none; font-size:19px; font-weight:600; line-height:1; color:var(--ink-2); padding:0;}
+.qte{flex:none; display:inline-flex; align-items:center; background:var(--fill); border-radius:10px; height:40px;}
+.qte button{width:34px; height:40px; border:none; background:none; font-size:19px; font-weight:600; line-height:1; color:var(--ink-2); padding:0;}
 .qte button:active{color:var(--accent);}
 .qte input{width:30px; padding:0; border:none; border-radius:0; background:none; text-align:center; font-weight:700; font-size:15px;}
-.qte-add{flex:none; height:36px; padding:0 8px; border:none; background:none; color:var(--ink-3); font-size:12.5px; font-weight:700; border-radius:10px;}
+.qte-add{flex:none; height:40px; padding:0 8px; border:none; background:none; color:var(--ink-2); font-size:12.5px; font-weight:700; border-radius:10px;}
 .qte-add:active{background:var(--fill);}
 .manq{display:inline-block; margin:8px 0 0 6px; font-size:12px; font-weight:700; color:var(--danger); background:var(--danger-soft); border-radius:8px; padding:4px 9px;}
 .manq.plus{color:var(--accent); background:var(--accent-soft);}
@@ -187,12 +187,17 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 
 /* ---------- barre basse ---------- */
 #bottombar{position:fixed; left:0; right:0; bottom:0; z-index:30; padding:0 10px calc(10px + env(safe-area-inset-bottom)); pointer-events:none;}
-#bottombar .inner{pointer-events:auto; max-width:740px; margin:0 auto; background:rgba(255,255,255,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:18px; padding:10px 12px 12px; box-shadow:0 8px 28px rgba(16,24,40,.14);}
+#bottombar .inner{pointer-events:auto; max-width:740px; margin:0 auto; background:rgba(255,255,255,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:16px; padding:10px 14px 12px; box-shadow:0 8px 28px rgba(16,24,40,.14); cursor:pointer;}
 .progress-line{display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--ink-2); margin-bottom:6px; font-weight:500;}
 #saveState{margin-right:8px; color:var(--bon); font-weight:600;}
 #saveState.ko{color:var(--danger);}
 #saveState.wait{color:var(--ink-3);}
-.progress-track{height:6px; border-radius:999px; background:var(--fill); overflow:hidden; margin-bottom:10px;}
+.progress-track{height:6px; border-radius:999px; background:var(--fill); overflow:hidden;}
+.todo{display:flex; align-items:center; gap:10px; width:100%; border:none; background:var(--fill); border-radius:12px; padding:12px; margin-top:8px; text-align:left; font-weight:600; font-size:14px; color:var(--ink);}
+.todo:active{background:var(--line);}
+.todo .ic:first-child{color:var(--usage);}
+.todo span{flex:1; min-width:0;}
+.todo .ic:last-child{color:var(--ink-3);}
 .progress-fill{height:100%; background:var(--accent); width:0%; border-radius:999px; transition:width .25s;}
 
 /* ---------- visionneuse photo ---------- */
@@ -279,19 +284,16 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
 <main id="app"></main>
 
 <div id="bottombar" class="hidden">
-  <div class="inner">
+  <div class="inner" data-act="next-todo" role="button" aria-label="Aller au prochain élément à renseigner">
     <div class="progress-line"><span id="pgLabel">0 / 0 éléments renseignés</span><span><span id="saveState"></span><span id="pgPct">0 %</span></span></div>
     <div class="progress-track"><div class="progress-fill" id="pgFill"></div></div>
-    <div class="bb-btns">
-      <button class="btn" data-act="share" data-ic="share">Sauvegarde</button>
-      <button class="btn primary" data-act="print" data-ic="print">PDF</button>
-    </div>
+
   </div>
 </div>
 
 <div id="report"></div>
 <div id="toast"></div>
-<div id="lightbox" class="hidden">
+<div id="lightbox" class="hidden" data-act="lb-close">
   <img id="lbImg" alt="Photo">
   <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
     <button class="btn" id="lbAnnot" data-act="annot" data-ic="edit">Annoter</button>
@@ -317,7 +319,7 @@ main{padding:16px 14px 160px; max-width:760px; margin:0 auto;}
     <p class="muted" id="shText" style="margin:0 0 6px;"></p>
     <div id="shBody"></div>
     <div id="shBtns"></div>
-    <button class="btn block ghost" data-act="sheet-close">Annuler</button>
+    <button class="btn block ghost" id="shClose" data-act="sheet-close">Annuler</button>
   </div>
 </div>
 
@@ -586,7 +588,7 @@ function scheduleSave(){ if(!state) return; dirty=true; saveMark("Enregistrement
 function flushSave(){
   clearTimeout(saveT);
   if(!state || !dirty) return saveChain;
-  dirty=false;
+  dirty=false; unsaved=false;
   const st=state, ids=photoIds;
   saveChain = saveChain.then(()=>persist(st, ids, true))
     .then(()=>{ if(state===st && !dirty) saveMark(DB.ok?"Enregistré":"Non enregistré", DB.ok?"":"ko"); })
@@ -684,7 +686,9 @@ function edlFromLogement(lg, mode){
   }
   return st;
 }
-function openState(st, ids, save){
+let unsaved=false;      // dossier tout juste créé, encore jamais enregistré
+function openState(st, ids, save, fresh){
+  unsaved=!!fresh;
   normalizeEDL(st);
   if(!st.id) st.id="e"+gid();
   if(!st.logementId) st.logementId="l"+gid();
@@ -694,7 +698,11 @@ function openState(st, ids, save){
   openEditor();
   if(save){ dirty=true; flushSave(); }
 }
-async function goHome(){ await flushSave(); renderHome(); }
+async function goHome(){
+  const vide = unsaved && !dirty;
+  await flushSave(); renderHome();
+  if(vide) toast("Rien n'a été saisi : cet état des lieux n'a pas été créé.");
+}
 
 /* ============================================================
    RENDU — ACCUEIL
@@ -717,7 +725,7 @@ function renderHome(){
       <button class="btn soft block" data-act="share-all">${ic("share")} Tout envoyer sur Drive</button>
     </div>
     <p class="muted" style="text-align:center; font-size:12px; margin-top:16px;">Fonctionne hors-ligne · les données restent sur ce téléphone.<span id="usage"></span></p>`;
-  setHeadH(); refreshHome();
+  setHeadH(); refreshHome(); navSync();
 }
 async function refreshHome(){
   const box=$("#homeList"); if(!box) return;
@@ -745,7 +753,8 @@ function lgHTML(l, list){
       <button class="icon-btn" data-act="lg-more" data-id="${esc(l.id)}" aria-label="Modifier ou supprimer le logement">${ic("more",20)}</button>
     </div>
     ${list.map(edlRowHTML).join("")}
-    <div class="bb-btns" style="margin-top:12px;">
+    <div class="lab-mini" style="margin-top:14px;">Nouvel état des lieux</div>
+    <div class="bb-btns" style="margin-top:6px;">
       <button class="btn soft" data-act="lg-entree" data-id="${esc(l.id)}">${ic("entree")} Entrée</button>
       <button class="btn soft" data-act="lg-sortie" data-id="${esc(l.id)}">${ic("sortie")} Sortie</button>
     </div>
@@ -771,8 +780,9 @@ async function showUsage(){
 
 /* ---------- feuille d'actions ---------- */
 let sheetActs=[];
-function sheet(title, text, acts, bodyHTML){
+function sheet(title, text, acts, bodyHTML, closeLabel){
   sheetActs=acts;
+  $("#shClose").textContent=closeLabel||"Annuler";
   $("#shTitle").textContent=title;
   $("#shText").textContent=text||""; $("#shText").classList.toggle("hidden", !text);
   $("#shBody").innerHTML=bodyHTML||"";
@@ -783,8 +793,33 @@ function sheet(title, text, acts, bodyHTML){
       : `<button class="btn block ${a.cls||""}" data-act="sheet-do" data-idx="${i}">${inner}</button>`;
   }).join("");
   $("#sheet").classList.remove("hidden");
+  navSync();
 }
-function closeSheet(){ $("#sheet").classList.add("hidden"); $("#shBody").innerHTML=""; }
+function closeSheet(){ $("#sheet").classList.add("hidden"); $("#shBody").innerHTML=""; navSync(); }
+// demande de confirmation avant une suppression
+function ask(title, text, label, fn){ sheet(title, text, [{ label, cls:"danger", icon:"trash", fn }]); }
+const buzz = () => { try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} };   // petit retour tactile
+
+/* ---------- bouton Retour d'Android : ferme ce qui est ouvert au lieu de quitter l'app ---------- */
+let navGuard=false, navSkip=false;
+const shown = sel => !$(sel).classList.contains("hidden");
+// une entrée d'historique est posée tant qu'un dossier ou une fenêtre est ouvert
+let navT=null;
+function navSync(){ clearTimeout(navT); navT=setTimeout(navApply, 0); }   // une seule mise à jour par geste
+function navApply(){
+  const need = !!state || shown("#sheet") || shown("#lightbox") || shown("#annot");
+  if(need && !navGuard){ try{ history.pushState({edl:1}, ""); navGuard=true; }catch(e){} }
+  else if(!need && navGuard){ navGuard=false; navSkip=true; history.back(); }
+}
+window.addEventListener("popstate", ()=>{
+  if(navSkip){ navSkip=false; return; }
+  navGuard=false;
+  if(shown("#annot")) annotClose();
+  else if(shown("#lightbox")) $("#lightbox").classList.add("hidden");
+  else if(shown("#sheet")) closeSheet();
+  else if(state){ goHome(); return; }
+  navSync();
+});
 
 /* ---------- logements ---------- */
 const findLg = id => home.lgs.find(l=>l.id===id);
@@ -822,11 +857,12 @@ function lgMore(id){
     { label:"Visite intermédiaire (en cours de bail)", icon:"eye", fn:()=>lgSortie(id, true) },
     { label:"Dupliquer le logement", icon:"copy", fn:()=>lgForm({ ...clone(l), id:"l"+gid(), nom:(l.nom||"Logement")+" (copie)" }, true) },
     { label:"Reprendre l'inventaire d'un autre logement", icon:"download", fn:()=>lgCopyTpl(l) },
-    { label:"Supprimer le logement", cls:"danger", icon:"trash", fn: async()=>{
+    { label:"Supprimer le logement", cls:"danger", icon:"trash", fn:()=>{
       const n=list.length;
-      if(!confirm(`Supprimer « ${l.nom||"ce logement"} » de ce téléphone${n?` avec ses ${n} état(s) des lieux et leurs photos`:""} ?${n?"\n\nVérifie d'abord que leurs sauvegardes sont bien sur Drive.":""}`)) return;
-      try{ await dbDelLg(id, list.map(e=>e.id)); }catch(e){ warnSave(); }
-      refreshHome(); toast("Logement supprimé.");
+      ask("Supprimer ce logement ?", `« ${l.nom||"Ce logement"} » sera retiré de ce téléphone${n?` avec ses ${n} état${n>1?"s":""} des lieux et leurs photos. Vérifie d'abord que leurs sauvegardes sont bien sur Drive`:""}.`, "Supprimer", async()=>{
+        try{ await dbDelLg(id, list.map(e=>e.id)); }catch(e){ warnSave(); }
+        refreshHome(); toast("Logement supprimé.");
+      });
     } },
   ]);
 }
@@ -849,7 +885,7 @@ function lgSortie(id, inter){
     return;
   }
   sheet("Aucune entrée enregistrée", "Pour un comparatif, ouvre d'abord la sauvegarde de l'état des lieux d'entrée de ce logement. Sinon, tu peux faire une sortie sans comparatif.",
-    [{ label:inter?"Visite sans comparatif":"Sortie sans comparatif", fn:()=>{ const st=edlFromLogement(l,"sortie"); st.inter=!!inter; openState(st, new Map(), true); } }]);
+    [{ label:inter?"Visite sans comparatif":"Sortie sans comparatif", fn:()=>{ const st=edlFromLogement(l,"sortie"); st.inter=!!inter; openState(st, new Map(), false, true); } }]);
 }
 
 /* ---------- états des lieux enregistrés ---------- */
@@ -860,7 +896,7 @@ async function sortieFrom(id, inter){
   try{
     const {st}=await loadEDL(id);
     const d=convertToSortie(st); d.id="e"+gid(); d.inter=!!inter;
-    openState(d, new Map(), true);
+    openState(d, new Map(), false, true);
     toast((inter?"Visite":"Sortie")+" préparée : états et photos d'entrée repris pour comparer.");
   }catch(e){ toast("Dossier illisible."); }
 }
@@ -873,10 +909,11 @@ function edlMore(id){
   if(r.mode==="entree") acts.push({ label:"Préparer une visite intermédiaire", icon:"eye", fn:()=>sortieFrom(id, true) });
   acts.push({ label:"Sauvegarder sur Drive", icon:"cloud", fn:withEDL(shareEDL) });
   acts.push({ label:"Enregistrer le fichier sur cet appareil", icon:"download", fn:withEDL(exportJSON) });
-  acts.push({ label:"Supprimer cet état des lieux", cls:"danger", icon:"trash", fn: async()=>{
-    if(!confirm(`Supprimer « ${lab} » et ses photos de ce téléphone ?\n\nVérifie d'abord que sa sauvegarde est bien sur Drive.`)) return;
-    try{ await dbDelEDL(id); }catch(e){ warnSave(); }
-    refreshHome(); toast("État des lieux supprimé.");
+  acts.push({ label:"Supprimer cet état des lieux", cls:"danger", icon:"trash", fn:()=>{
+    ask("Supprimer cet état des lieux ?", `« ${lab} » et ses photos seront retirés de ce téléphone. Vérifie d'abord que sa sauvegarde est bien sur Drive.`, "Supprimer", async()=>{
+      try{ await dbDelEDL(id); }catch(e){ warnSave(); }
+      refreshHome(); toast("État des lieux supprimé.");
+    });
   } });
   sheet(lab, [r.locataire&&r.locataire.nom, firstLine(r.adresse)].filter(Boolean).join(" · "), acts);
 }
@@ -896,7 +933,7 @@ function openEditor(){
   $("#tbSub").textContent = firstLine(state.adresse) || (state.typeLogement==="vide" ? "Location vide" : "Location meublée");
   if(!state.sections.some(s=>s.id===curSec)) curSec = state.sections[0] ? state.sections[0].id : null;
   saveMark(DB.ok?"Enregistré":"Non enregistré", DB.ok?"":"ko");
-  renderTab();
+  renderTab(); navSync();
 }
 function setTab(t){ tab=t; renderTab(); window.scrollTo(0,0); }
 function renderTab(){
@@ -1084,12 +1121,39 @@ function rerenderItem(id){
 }
 
 /* ---------- onglet Clôture ---------- */
+// ce qu'il reste à renseigner avant de signer (indicatif : rien n'empêche de signer)
+function todoList(){
+  const s=state, sortie=s.mode==="sortie", out=[];
+  const add=(txt, to, sec)=>out.push({txt, to, sec});
+  if(!s.date) add("Date de l'état des lieux", "infos");
+  if(!firstLine(s.adresse)) add("Adresse du logement", "infos");
+  if(!s.proprio.nom.trim()) add("Nom du propriétaire", "infos");
+  if(!s.proprio.adresse.trim()) add("Adresse du propriétaire", "infos");
+  if(s.mandataire.nom.trim() && !s.mandataire.adresse.trim()) add("Adresse du représentant du bailleur", "infos");
+  if(!s.locataire.nom.trim()) add("Nom du locataire", "infos");
+  const kr = sortie ? "releveSortie" : "releveEntree";
+  const nc = s.compteurs.filter(c=>!String(c[kr]||"").trim()).length;
+  if(nc) add(`${nc} relevé${nc>1?"s":""} de compteur`, "infos");
+  s.sections.forEach(sec=>{ const {t,f}=secStats(sec), n=t-f; if(n>0) add(`${sec.titre||"Pièce"} : ${n} élément${n>1?"s":""} sans état`, "inventaire", sec.id); });
+  if(sortie && !s.inter && !s.adresseRestit.trim()) add("Nouvelle adresse du locataire (plus bas sur cette page)", null);
+  return out;
+}
+function todoHTML(){
+  const td=todoList();
+  return `<div class="card">
+    <h3>${td.length ? "À compléter avant de signer" : "Prêt à signer"}</h3>
+    ${td.length
+      ? td.map(x=>`<button class="todo" ${x.to ? `data-act="go" data-to="${x.to}"${x.sec?` data-id="${x.sec}"`:""}` : "disabled"}>${ic("alert",16)}<span>${esc(x.txt)}</span>${x.to?ic("next",16):""}</button>`).join("")
+      : `<div class="req ok">${ic("check",16)}<span>Toutes les informations et tous les éléments sont renseignés.</span></div>`}
+  </div>`;
+}
 const qteCle = it => { const q = hasQ(it.qteSortie) ? it.qteSortie : it.qteEntree; return hasQ(q) ? ` × ${q}` : ""; };
 function renderCloture(){
   const s=state, sortie = s.mode==="sortie";
   const cleSec = s.sections.find(x=>x.titre.toLowerCase().includes("clé"));
   const cleItems = cleSec ? cleSec.groupes.flatMap(g=>g.items) : [];
   $("#app").innerHTML = `
+  ${todoHTML()}
   <div class="card">
     <h3>Notes & observations générales</h3>
     <textarea data-path="notes" rows="3" placeholder="Observations générales…">${esc(s.notes)}</textarea>
@@ -1255,7 +1319,7 @@ function saveToDevice(json, base){
   const name=base+".json";
   downloadBlob(new Blob([json],{type:"application/json"}), name);
   sheet("Fichier enregistré", `« ${name} » est dans le dossier Téléchargements de cet appareil. Pour le mettre sur Drive : ouvre Drive, touche « + » puis « Importer », et choisis ce fichier.`,
-    [{ label:"Ouvrir Google Drive", cls:"primary", icon:"cloud", href:DRIVE_URL }]);
+    [{ label:"Ouvrir Google Drive", cls:"primary", icon:"cloud", href:DRIVE_URL }], "", "Fermer");
 }
 // La sauvegarde est préparée d'abord, puis l'envoi part d'un appui direct sur le bouton :
 // Android n'ouvre la liste des applis (Drive, mail…) que dans ce cas.
@@ -1522,7 +1586,7 @@ function annotOpen(){
   const arr=lbArray(); if(!arr || !arr[lb.idx]) return;
   const img=new Image();
   img.onload=()=>{ const cv=$("#anCv"); cv.width=img.naturalWidth; cv.height=img.naturalHeight;
-    annot.img=img; annot.strokes=[]; annot.cur=null; annotDraw(); $("#annot").classList.remove("hidden"); };
+    annot.img=img; annot.strokes=[]; annot.cur=null; annotDraw(); $("#annot").classList.remove("hidden"); navSync(); };
   img.src=arr[lb.idx];
 }
 function annotDraw(){
@@ -1565,13 +1629,13 @@ document.addEventListener("click", e=>{
     case "edl-more": edlMore(id); break;
     case "lg-add": lgForm(null); break;
     case "lg-more": lgMore(id); break;
-    case "lg-entree": { const l=findLg(id); if(l) openState(edlFromLogement(l,"entree"), new Map(), true); break; }
+    case "lg-entree": { const l=findLg(id); if(l) openState(edlFromLogement(l,"entree"), new Map(), false, true); break; }
     case "lg-sortie": lgSortie(id); break;
     case "share-all": shareAll(); break;
     case "sheet-close": if(el.id==="sheet" && e.target!==el) break; closeSheet(); break;
     case "sheet-do": { const a=sheetActs[+el.dataset.idx]; if(!a) break; if(!a.keep) closeSheet(); a.fn(); break; }
 
-    case "qte": { const f=findItem(id); if(!f) break; const it=f.it, k=fieldQte(), floor = state.mode==="sortie" && hasQ(it.qteEntree) ? 0 : 1;
+    case "qte": { buzz(); const f=findItem(id); if(!f) break; const it=f.it, k=fieldQte(), floor = state.mode==="sortie" && hasQ(it.qteEntree) ? 0 : 1;
       let v = hasQ(it[k]) ? it[k] + (+el.dataset.d) : 1;            // sous le plancher : on retire la quantité (ou on reste à 0 à la sortie)
       it[k] = v<floor ? (floor===0 ? 0 : "") : Math.min(v, 999);
       rerenderItem(id); scheduleSave(); break; }
@@ -1588,10 +1652,18 @@ document.addEventListener("click", e=>{
         } }]);
       break; }
 
-    case "etat": { const f=findItem(id); if(f){ const k=fieldEtat(); f.it[k] = f.it[k]===el.dataset.val ? "" : el.dataset.val; rerenderItem(id); scheduleSave(); } break; }
-    case "photo": photoTarget=id; $("#filePhoto").click(); flushSave(); break;
-    case "photo-gen": photoTarget="__gen"; $("#filePhoto").click(); flushSave(); break;
-    case "photo-cpt": photoTarget="c:"+id; $("#filePhoto").click(); flushSave(); break;
+    case "next-todo": { const s=state.sections.find(x=>{ const {t,f}=secStats(x); return f<t; });
+      if(!s){ toast("Tous les éléments sont renseignés."); break; }
+      curSec=s.id; try{ sessionStorage.setItem(SEC_KEY, s.id); }catch(e){} editing=false; setTab("inventaire");
+      setTimeout(()=>{ const k=fieldEtat(), it=s.groupes.flatMap(g=>g.items).find(i=>!i[k]), c=it && document.querySelector(`[data-item="${it.id}"]`);
+        if(c) c.scrollIntoView({block:"center", behavior:"smooth"}); }, 80);
+      break; }
+    case "go": if(id){ curSec=id; try{ sessionStorage.setItem(SEC_KEY, id); }catch(e){} } editing=false; setTab(el.dataset.to); break;
+    case "etat": { buzz(); const f=findItem(id); if(f){ const k=fieldEtat(); f.it[k] = f.it[k]===el.dataset.val ? "" : el.dataset.val; rerenderItem(id); scheduleSave(); } break; }
+    // on enregistre avant d'ouvrir l'appareil photo : Android peut recharger la page pendant la prise de vue
+    case "photo": photoTarget=id; dirty=true; $("#filePhoto").click(); flushSave(); break;
+    case "photo-gen": photoTarget="__gen"; dirty=true; $("#filePhoto").click(); flushSave(); break;
+    case "photo-cpt": photoTarget="c:"+id; dirty=true; $("#filePhoto").click(); flushSave(); break;
     case "lb": case "lbe": case "lbg": case "lbc": case "lbce": {
       const kind={lb:"item", lbe:"entree", lbg:"gen", lbc:"cpt", lbce:"entree"}[act];
       lb={kind, itemId:id||null, idx:+el.dataset.idx};
@@ -1599,7 +1671,7 @@ document.addEventListener("click", e=>{
       $("#lbDel").classList.toggle("hidden", kind==="entree");
       $("#lbAnnot").classList.toggle("hidden", kind==="entree");
       $("#lightbox").classList.remove("hidden"); break; }
-    case "lb-close": $("#lightbox").classList.add("hidden"); break;
+    case "lb-close": if(el.id==="lightbox" && e.target!==el) break; $("#lightbox").classList.add("hidden"); break;
     case "lb-del": {
       if(lb.kind==="item"){ const f=findItem(lb.itemId); if(f){ f.it.photos.splice(lb.idx,1); rerenderItem(lb.itemId); } }
       else if(lb.kind==="gen"){ (state.photosGen||[]).splice(lb.idx,1); if(tab==="cloture") renderCloture(); }
@@ -1608,23 +1680,38 @@ document.addEventListener("click", e=>{
 
     case "add-item": { for(const s of state.sections){ const g=s.groupes.find(x=>x.id===id); if(g){ g.items.push(I("")); renderInventaire(); updateProgress(); scheduleSave();
         const last=document.querySelector(`[data-grp="${id}"] .item:last-of-type input.nom`); if(last) last.focus(); break; } } break; }
-    case "del-item": { const f=findItem(id); if(f && confirm(`Supprimer « ${f.it.nom||"cet élément"} » ?`)){ f.grp.items.splice(f.idx,1); renderInventaire(); updateProgress(); scheduleSave(); } break; }
+    case "del-item": { const f=findItem(id); if(!f) break; const it=f.it;
+      const go=()=>{ const g=findItem(id); if(g){ g.grp.items.splice(g.idx,1); renderInventaire(); updateProgress(); scheduleSave(); } };
+      if(!it.nom.trim() && !it.etatEntree && !it.etatSortie && !it.photos.length) go();       // ligne vide : pas de question
+      else ask("Supprimer cet élément ?", `« ${it.nom||"Sans nom"} » sera retiré de cette pièce${it.photos.length?" avec ses photos":""}.`, "Supprimer", go);
+      break; }
     case "add-grp": { const s=state.sections.find(x=>x.id===id); if(s){ s.groupes.push(G("Nouvelle catégorie",[])); renderInventaire(); scheduleSave(); } break; }
     case "del-grp": { for(const s of state.sections){ const gi=s.groupes.findIndex(x=>x.id===id); if(gi>-1){ const g=s.groupes[gi];
-        if(confirm(`Supprimer la catégorie « ${g.titre||"sans titre"} » et ses ${g.items.length} élément(s) ?`)){ s.groupes.splice(gi,1); renderInventaire(); updateProgress(); scheduleSave(); } break; } } break; }
+        const go=()=>{ const i=s.groupes.indexOf(g); if(i>-1){ s.groupes.splice(i,1); renderInventaire(); updateProgress(); scheduleSave(); } };
+        if(!g.items.length) go();
+        else ask("Supprimer cette catégorie ?", `« ${g.titre||"Sans titre"} » et ses ${g.items.length} élément${g.items.length>1?"s":""} seront retirés.`, "Supprimer", go);
+        break; } } break; }
     case "add-sec": { const s=S("Nouvelle pièce",[G("",[])]); state.sections.push(s); curSec=s.id; editing=true; renderTab(); window.scrollTo(0,0); scheduleSave();
         const ti=$(".sec-head input.sec-title"); if(ti){ ti.focus(); ti.select(); } break; }
     case "del-sec": { const si=state.sections.findIndex(x=>x.id===id); if(si>-1){ const s=state.sections[si]; const n=s.groupes.reduce((a,g)=>a+g.items.length,0);
-        if(confirm(`Supprimer « ${s.titre} » et ses ${n} élément(s) ?`)){ state.sections.splice(si,1); const nb=state.sections[si]||state.sections[si-1];
-          curSec=nb?nb.id:null; editing=false; renderTab(); window.scrollTo(0,0); scheduleSave(); } } break; }
+        ask("Supprimer cette pièce ?", `« ${s.titre||"Sans titre"} » et ses ${n} élément${n>1?"s":""} seront retirés de cet état des lieux.`, "Supprimer", ()=>{
+          const i=state.sections.indexOf(s); if(i<0) return;
+          state.sections.splice(i,1); const nb=state.sections[i]||state.sections[i-1];
+          curSec=nb?nb.id:null; editing=false; renderTab(); window.scrollTo(0,0); scheduleSave(); }); } break; }
 
     case "add-compteur": state.compteurs.push({id:uid(), nom:"", infos:"", releveEntree:"", releveSortie:"", photos:[]}); renderInfos(); scheduleSave(); break;
-    case "del-compteur": { const ci=state.compteurs.findIndex(c=>c.id===id); if(ci>-1 && confirm("Supprimer ce compteur ?")){ state.compteurs.splice(ci,1); renderInfos(); scheduleSave(); } break; }
+    case "del-compteur": { const c=state.compteurs.find(x=>x.id===id); if(!c) break;
+      ask("Supprimer ce compteur ?", `« ${c.nom||"Compteur"} » sera retiré avec ses relevés et ses photos.`, "Supprimer", ()=>{
+        const i=state.compteurs.indexOf(c); if(i>-1){ state.compteurs.splice(i,1); renderInfos(); scheduleSave(); } });
+      break; }
 
     case "add-coloc": state.coLocataires.push({id:uid(), nom:"", email:"", tel:"", sig:null}); renderInfos(); scheduleSave();
       { const ins=document.querySelectorAll('.coloc input[data-cofield="nom"]'); if(ins.length) ins[ins.length-1].focus(); } break;
     case "del-coloc": { const i=state.coLocataires.findIndex(c=>c.id===id);
-      if(i>-1 && confirm(`Retirer « ${state.coLocataires[i].nom||"ce locataire"} » ?`)){ state.coLocataires.splice(i,1); renderInfos(); scheduleSave(); } break; }
+      if(i<0) break; const c=state.coLocataires[i];
+      const go=()=>{ const j=state.coLocataires.indexOf(c); if(j>-1){ state.coLocataires.splice(j,1); renderInfos(); scheduleSave(); } };
+      if(!c.nom.trim() && !c.email && !c.tel) go(); else ask("Retirer ce locataire ?", `« ${c.nom||"Sans nom"} » ne figurera plus sur cet état des lieux.`, "Retirer", go);
+      break; }
     case "annot": annotOpen(); break;
     case "an-undo": annot.strokes.pop(); annotDraw(); break;
     case "an-cancel": annotClose(); break;
@@ -1635,6 +1722,7 @@ document.addEventListener("click", e=>{
     case "share": shareEDL(); break;
     case "print": printPDF(); break;
   }
+  navSync();
 });
 
 document.addEventListener("input", e=>{
