@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; script-src 'sha256-Jm1C6U6X63/5QO2+DilMmCGtA9My8V+q1cKYV+is100='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
@@ -36,6 +38,22 @@ textarea{resize:none; min-height:44px; field-sizing:content;}
 label.fl{display:block; font-size:12.5px; font-weight:600; color:var(--ink-2); margin:14px 0 6px;}
 .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
 
+/* Verrou local, affiché avant toute lecture des dossiers. */
+body[data-gated] > :not(#accessPanel){display:none!important;}
+body:not([data-gated]) #accessPanel{display:none;}
+@media screen{
+  body.masked:before{content:"";position:fixed;inset:0;background:var(--bg);z-index:500;}
+}
+@media print{#accessPanel{display:none!important;}}
+#accessPanel{display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:18px;background:linear-gradient(160deg,#eef2ff,#f7f8fc);}
+.access-card{width:100%;max-width:390px;padding:24px;border-radius:22px;background:#fff;box-shadow:0 12px 40px #223a7e12;}
+.access-card h1{font-size:23px;margin:12px 0 6px;}
+.access-card p{margin:4px 0 12px;}
+.access-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--fill);}
+.access-card #accessError{color:#b42318;font-size:14px;}
+#accessIcon{width:48px;height:48px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-d);border-radius:15px;}
+.privacy-row{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:9px 0 0;}
+.privacy-row button{min-height:40px; font-size:13px;}
 /* ---------- en-tête ---------- */
 #head{position:sticky; top:0; z-index:30; background:rgba(255,255,255,.9); backdrop-filter:saturate(1.6) blur(14px); -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid var(--line);}
 #topbar{display:flex; align-items:center; gap:10px; padding:9px 14px; min-height:56px; max-width:760px; margin:0 auto;}
@@ -298,7 +316,19 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
 #report .deg-list td{font-size:9.5px;}
 </style>
 </head>
-<body>
+<body data-gated spellcheck="false">
+<section id="accessPanel" aria-labelledby="accessTitle">
+  <div class="access-card">
+    <div id="accessIcon" data-ic="lock"></div>
+    <h1 id="accessTitle">État des lieux</h1>
+    <p class="muted" id="accessInfo">Ouverture de l’application…</p>
+    <div id="accessInputs"></div>
+    <p id="accessError" role="alert"></p>
+    <button class="btn primary block hidden" id="accessGo"></button>
+    <button class="btn block ghost hidden" id="accessCancel"></button>
+    <p class="muted" id="accessNote"></p>
+  </div>
+</section>
 
 <header id="head">
   <div id="topbar">
@@ -778,13 +808,23 @@ function renderHome(){
   $("#app").innerHTML = `
     <div class="home-head"><h1>Mes logements</h1><p id="homeCount">&nbsp;</p></div>
     <div class="drive-panel">
-      <div class="drive-top">${ic("cloud",20)} Google Drive <a href="${DRIVE_URL}" target="_blank" rel="noopener">Ouvrir Drive ↗</a></div>
+      <div class="drive-top">${ic("lock",18)} Sur ce téléphone</div>
+      <p class="muted" style="margin:0 0 10px">Enregistrement automatique local. Aucun envoi automatique.</p>
       <div class="row2">
         <button class="btn soft" data-act="import">${ic("folder",16)} Importer</button>
-        <button class="btn primary" data-act="share-all">${ic("share",16)} Tout envoyer</button>
+        <button class="btn primary" data-act="save-all">${ic("download",16)} Tout sauvegarder</button>
       </div>
-      <p class="muted">Choisis <b>Drive</b> dans le menu du téléphone. La sauvegarde JSON contient tous les logements et leurs photos.</p>
-      <details class="drive-how"><summary>Comment retrouver ma sauvegarde ?</summary>Appuie sur <b>Importer</b>, puis sur ☰ dans le sélecteur de fichiers. Ouvre Drive et sélectionne ton fichier .json ou .json.txt. Si Drive est absent, télécharge le fichier dans l’application Drive et choisis-le dans Téléchargements.</details>
+      <div class="privacy-row">
+        <button class="btn sm" data-act="code-settings">${ic("lock",15)} ${accessEnabled?"Changer le code":"Créer un code"}</button>
+        ${accessEnabled?'<button class="btn soft sm" data-act="lock-now">Verrouiller</button>':""}
+      </div>
+      <details class="drive-how">
+        <summary>Google Drive · transfert manuel</summary>
+        Pour importer, touche <b>Importer</b> puis ☰ → Drive et choisis ton fichier .json ou .json.txt.
+        <p>Pour envoyer une copie de tous les logements et photos, choisis un dossier privé dans Drive. La copie quittera cet appareil.</p>
+        <button class="btn block soft" data-act="share-all">${ic("cloud",16)} Envoyer une copie sur Drive</button>
+        <a class="btn block ghost" href="${DRIVE_URL}" target="_blank" rel="noopener noreferrer">Ouvrir Drive ↗</a>
+      </details>
     </div>
     <div id="homeList"></div>
     <button class="add-line" data-act="lg-add" style="margin:0 0 14px; padding:14px;">${ic("plus")} Ajouter un logement</button>
@@ -968,7 +1008,6 @@ $("#fileFeedback").onchange=async e=>{
     toast(ok?(count?count+" remarque"+(count>1?"s importées.":" importée."):"Remarques déjà présentes."):"Stockage indisponible. Exporte avant de quitter.");
   }catch(e){ toast("Choisis un fichier de remarques exporté depuis la bulle."); }
 };
-loadRemarks();
 
 /* ---------- bouton Retour d'Android : ferme ce qui est ouvert au lieu de quitter l'app ---------- */
 let navGuard=false, navSkip=false;
@@ -982,6 +1021,7 @@ function navApply(){
   else if(!need && navGuard){ navGuard=false; navSkip=true; history.back(); }
 }
 window.addEventListener("popstate", ()=>{
+  if(document.body.hasAttribute("data-gated")) return;
   if(navSkip){ navSkip=false; return; }
   navGuard=false;
   if(shown("#sheet")) closeSheet();
@@ -1029,7 +1069,7 @@ function lgMore(id){
     { label:"Reprendre l'inventaire d'un autre logement", icon:"download", fn:()=>lgCopyTpl(l) },
     { label:"Supprimer le logement", cls:"danger", icon:"trash", fn:()=>{
       const n=list.length;
-      ask("Supprimer ce logement ?", `« ${l.nom||"Ce logement"} » sera retiré de ce téléphone${n?` avec ses ${n} état${n>1?"s":""} des lieux et leurs photos. Vérifie d'abord que leurs sauvegardes sont bien sur Drive`:""}.`, "Supprimer", async()=>{
+      ask("Supprimer ce logement ?", `« ${l.nom||"Ce logement"} » sera retiré de ce téléphone${n?` avec ses ${n} état${n>1?"s":""} des lieux et leurs photos. Vérifie d'abord que tu as bien conservé leurs sauvegardes`:""}.`, "Supprimer", async()=>{
         try{ await dbDelLg(id, list.map(e=>e.id)); }catch(e){ warnSave(); }
         refreshHome(); toast("Logement supprimé.");
       });
@@ -1142,10 +1182,10 @@ function edlMore(id){
   const acts=[];
   if(r.mode==="entree") acts.push({ label:"Préparer la sortie (comparatif)", cls:"primary", icon:"sortie", fn:()=>sortieFrom(id) });
   if(r.mode==="entree") acts.push({ label:"Préparer une visite intermédiaire", icon:"eye", fn:()=>sortieFrom(id, true) });
-  acts.push({ label:"Sauvegarder sur Drive", icon:"cloud", fn:withEDL(shareEDL) });
+  acts.push({ label:"Partager une copie sur Drive", icon:"cloud", fn:withEDL(shareEDL) });
   acts.push({ label:"Enregistrer le fichier sur cet appareil", icon:"download", fn:withEDL(exportJSON) });
   acts.push({ label:"Supprimer cet état des lieux", cls:"danger", icon:"trash", fn:()=>{
-    ask("Supprimer cet état des lieux ?", `« ${lab} » et ses photos seront retirés de ce téléphone. Vérifie d'abord que sa sauvegarde est bien sur Drive.`, "Supprimer", async()=>{
+    ask("Supprimer cet état des lieux ?", `« ${lab} » et ses photos seront retirés de ce téléphone. Vérifie d'abord que tu as bien conservé sa sauvegarde.`, "Supprimer", async()=>{
       try{ await dbDelEDL(id); }catch(e){ warnSave(); }
       refreshHome(); toast("État des lieux supprimé.");
     });
@@ -1540,16 +1580,16 @@ function renderCloture(){
     ${coLocs().map(c=>sigPadHTML("co:"+c.id, `Le locataire — ${c.nom||"…"}`)).join("")}
   </div>  <div class="card">
     <h3>Finaliser</h3>
-    <p class="muted">Pour le locataire, choisis « Enregistrer au format PDF » puis ton dossier Drive ou Téléchargements.</p>
+    <p class="muted">Choisis « Enregistrer au format PDF » puis Téléchargements pour garder le document sur ton téléphone.</p>
     <button class="btn primary block" data-act="print">${ic("print")} Générer le PDF avec photos</button>
-    <button class="btn block" data-act="share-pdf">${ic("share")} Partager un PDF déjà enregistré</button>
-  </div>
-  <div class="card">
-    <div class="drive-top">${ic("cloud",20)} Google Drive <a href="${DRIVE_URL}" target="_blank" rel="noopener">Ouvrir Drive ↗</a></div>
-    <p class="muted">Pour rouvrir ce dossier, conserve sa sauvegarde JSON avec les photos. Sélectionne Drive, choisis le dossier, puis touche Enregistrer.</p>
-    <button class="btn primary block" data-act="share">${ic("cloud")} Envoyer ce dossier sur Drive</button>
-    <button class="btn block" data-act="export">${ic("download")} Télécharger la sauvegarde</button>
-    <details class="drive-how"><summary>Drive ne s’affiche pas ?</summary>Télécharge la sauvegarde puis ouvre <a href="${DRIVE_URL}" target="_blank" rel="noopener">Google Drive</a>. Touche « + », « Importer » et choisis le fichier dans Téléchargements. Pour le récupérer dans l’application, reviens à Mes logements → Importer.</details>
+    <button class="btn soft block" data-act="export">${ic("download")} Sauvegarder sur le téléphone</button>
+    <p class="muted">Le PDF est destiné au locataire. La sauvegarde JSON permet de rouvrir le dossier avec ses photos. Ces fichiers ne sont pas protégés par le code de l’application.</p>
+    <details class="drive-how"><summary>Partager une copie · Drive ou autre appli</summary>
+      <p>Si tu choisis Drive, vérifie que le dossier de destination est privé.</p>
+      <button class="btn block" data-act="share-pdf">${ic("share")} Partager un PDF déjà enregistré</button>
+      <button class="btn soft block" data-act="share">${ic("cloud")} Envoyer la sauvegarde sur Drive</button>
+      <p>Si Drive est absent du menu, télécharge ton fichier puis ouvre <a href="${DRIVE_URL}" target="_blank" rel="noopener noreferrer">Google Drive</a> → « + » → « Importer » → Téléchargements.</p>
+    </details>
   </div>`;
   sigKeys().forEach(initPad);
 }
@@ -1679,10 +1719,11 @@ function driveHelp(name,downloaded=false){
     "Dans Drive, touche « + » puis « Importer ». Sélectionne « "+name+" »"+(downloaded?" dans Téléchargements. Vérifie que le fichier est bien présent.":"."),
     [{label:"Ouvrir Google Drive",icon:"cloud",cls:"primary",href:DRIVE_URL}],"","Fermer");
 }
-function saveToDevice(json, base){
+function saveToDevice(json, base, drive=false){
   const name=base+".json";
   downloadBlob(new Blob([json],{type:"application/json"}), name);
-  driveHelp(name,true);
+  if(drive) driveHelp(name,true);
+  else sheet("Téléchargement demandé","Vérifie que « "+name+" » figure dans Téléchargements. Conserve ce fichier en lieu sûr. Le code de l’application ne protège pas cette copie.",[], "", "Fermer");
 }
 // Le menu Android demande parfois un nouvel appui après préparation d'une grande sauvegarde.
 function sendToDrive(file,fallback){
@@ -1703,7 +1744,7 @@ function sendToDrive(file,fallback){
 }
 function shareJSON(json,base){
   const file=shareableFile(json,base);
-  const fallback=()=>saveToDevice(json,base);
+  const fallback=()=>saveToDevice(json,base,true);
   if(file) sendToDrive(file,fallback);
   else sheet("Enregistrer sur Drive","Le partage de fichiers n’est pas disponible ici. Télécharge d’abord la sauvegarde ("+fmtSize(new Blob([json]).size)+"), puis importe-la dans Drive.",[
     {label:"Télécharger la sauvegarde",icon:"download",cls:"primary",fn:fallback},
@@ -1719,13 +1760,16 @@ $("#fileDrivePDF").onchange=e=>{
   else manual();
 };
 function shareEDL(st){ st = st || state; return shareJSON(JSON.stringify(st), edlName(st)); }
-async function shareAll(){
+async function shareAll(local=false){
   try{
     const {edls,lgs}=await dbAll();
     if(!edls.length && !lgs.length){ toast("Rien à sauvegarder pour l'instant."); return; }
     const full=[];
     for(const e of edls) full.push((await loadEDL(e.id)).st);
-    await shareJSON(JSON.stringify({edlPack:1, date:today(), logements:lgs, edls:full}), "EDL-sauvegarde-complete-"+today());
+    if(document.body.hasAttribute("data-gated")) return;
+    const json=JSON.stringify({edlPack:1, date:today(), logements:lgs, edls:full}), name="EDL-sauvegarde-complete-"+today();
+    if(local) saveToDevice(json,name);
+    else shareJSON(json,name);
   }catch(e){ toast("Sauvegarde impossible."); }
 }
 function convertToSortie(d){
@@ -1832,7 +1876,7 @@ function reportPhotos(owner,name,cols,entry=false){
 }
 
 function sigRowsHTML(s){
-  const cell = (titre, nom, sig) => `<b>${titre}</b><br>${nom}<br><span style="font-size:9px;">Mention « lu et approuvé »</span><br>${sig?`<img src="${sig}">`:""}`;
+  const cell = (titre, nom, sig) => `<b>${titre}</b><br>${nom}<br><span style="font-size:9px;">Mention « lu et approuvé »</span><br>${sig?`<img src="${esc(sig)}">`:""}`;
   const cells = [
     cell("Le Bailleur", esc(s.proprio.nom)+(s.mandataire.nom?`<br>représenté par ${esc(s.mandataire.nom)}`:""), s.sig.bailleur),
     cell("Le Locataire", esc(s.locataire.nom), s.sig.locataire),
@@ -1988,7 +2032,7 @@ async function printPDF(){
     }
     if(dirty){ toast("Le dossier a changé. Relance le PDF."); return; }
     $("#toast").classList.remove("show");
-    document.title=edlName(st);
+    document.title="EDL-"+modeLabel(st)+"-"+(st.date||today());
     window.print();
   }catch(e){ toast("Impossible de préparer le PDF. Réessaie."); }
   finally{
@@ -2110,7 +2154,10 @@ document.addEventListener("click", e=>{
     case "lg-more": lgMore(id); break;
     case "lg-entree": { const l=findLg(id); if(l) startEntry(l); break; }
     case "lg-sortie": lgSortie(id); break;
+    case "save-all": shareAll(true); break;
     case "share-all": shareAll(); break;
+    case "code-settings": gateScreen(accessEnabled?"change":"create"); break;
+    case "lock-now": lockAccess(); break;
     case "sheet-close": if(el.id==="sheet" && e.target!==el) break; closeSheet(); break;
     case "sheet-do": { const a=sheetActs[+el.dataset.idx]; if(!a) break; if(!a.keep) closeSheet(); a.fn(); break; }
 
@@ -2243,7 +2290,149 @@ window.addEventListener("beforeunload", e=>{ if(state && !DB.ok){ e.preventDefau
 document.querySelectorAll("[data-ic]").forEach(el=>el.insertAdjacentHTML("afterbegin", ic(el.dataset.ic)));
 window.addEventListener("resize", setHeadH);
 
-(async function boot(){
+// Code de démarrage local. Le vérificateur ne fait partie d'aucune sauvegarde.
+const ACCESS_KEY="edl.access.v1";
+let accessEnabled=false, started=false, gateMode="", gateEpoch=0, awaySince=0;
+const asHex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+async function accessHash(code,salt){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey("raw",enc.encode(code),"PBKDF2",false,["deriveBits"]);
+  const bytes=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),hash:"SHA-256",iterations:600000},key,256);
+  return asHex(new Uint8Array(bytes));
+}
+function readAccess(){
+  const raw=localStorage.getItem(ACCESS_KEY);
+  if(raw===null) return null;
+  const data=JSON.parse(raw);
+  if(!data || !/^[a-f0-9]{32}$/.test(data.salt) || !/^[a-f0-9]{64}$/.test(data.hash)) throw Error("verrou indisponible");
+  return data;
+}
+function gateScreen(mode){
+  gateEpoch++; gateMode=mode;
+  document.body.setAttribute("data-gated","");
+  document.activeElement?.blur();
+  const create=mode==="create", change=mode==="change", unlock=mode==="unlock", error=mode==="error";
+  $("#accessTitle").textContent=unlock?"Déverrouiller":change?"Changer le code":create?"Créer mon code":"Accès indisponible";
+  $("#accessInfo").textContent=unlock?"Saisis ton code pour ouvrir tes dossiers sur cet appareil.":
+    error?"Impossible de lire la protection locale. Rouvre l’application dans ton navigateur habituel sans effacer ses données.":
+    "Choisis ton propre code sur ce téléphone. Lettres et chiffres acceptés. Préfère au moins 6 caractères.";
+  $("#accessNote").textContent=error?"":unlock?"Code propre à cet appareil. Aucun envoi en ligne.":
+    "Ce verrou protège l’ouverture de l’application. Il ne chiffre ni les dossiers ni les fichiers exportés. Garde ton code en lieu sûr, il n’y a pas de récupération en ligne.";
+  const field=(id,label)=>`<label class="fl" for="${id}">${label}</label><input id="${id}" type="password" maxlength="128" autocorrect="off" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+  $("#accessInputs").innerHTML=error?"":
+    (create?"":field("accessOld",unlock?"Code d’ouverture":"Code actuel"))+
+    (unlock?"":field("accessNew",change?"Nouveau code":"Mon code")+field("accessAgain","Confirmer le code"));
+  $("#accessError").textContent="";
+  const go=$("#accessGo"), cancel=$("#accessCancel");
+  go.classList.remove("hidden"); go.disabled=false;
+  go.textContent=error?"Réessayer":unlock?"Ouvrir mes dossiers":change?"Enregistrer le nouveau code":"Activer mon code";
+  cancel.classList.toggle("hidden",unlock||error);
+  cancel.textContent=started?"Annuler":"Plus tard · continuer sans code";
+  cancel.disabled=false;
+}
+function openAccess(){
+  gateEpoch++; gateMode="";
+  $("#accessInputs").replaceChildren();
+  document.body.removeAttribute("data-gated");
+  if(!started){ started=true; loadRemarks(); boot(); }
+  else{ setHeadH(); navSync(); }
+}
+function requestAccess(){
+  try{
+    accessEnabled=!!readAccess();
+    gateScreen(accessEnabled?"unlock":"create");
+  }catch(e){ gateScreen("error"); }
+}
+function lockAccess(){
+  if(!accessEnabled) return;
+  flushSave(); gateScreen("unlock");
+}
+$("#accessCancel").onclick=()=>{
+  if(gateMode!=="create" && gateMode!=="change") return;
+  try{
+    if(gateMode==="create" && readAccess()) return requestAccess();
+    openAccess();
+  }catch(e){ gateScreen("error"); }
+};
+$("#accessGo").onclick=async()=>{
+  const mode=gateMode, epoch=gateEpoch;
+  if(mode==="error") return requestAccess();
+  if(!mode || $("#accessGo").disabled) return;
+  const msg=$("#accessError"), fail=text=>{msg.textContent=text;};
+  $("#accessGo").disabled=true; $("#accessCancel").disabled=true;
+  try{
+    if(!window.crypto?.subtle) return fail("La protection nécessite la version HTTPS de l’application.");
+    const stored=readAccess();
+    if(!!stored!==(mode!=="create")) return requestAccess();
+    const next=$("#accessNew")?.value||"";
+    if(mode!=="unlock"){
+      if(next.trim().length<3) return fail("Saisis au moins 3 caractères.");
+      if(next!==$("#accessAgain").value) return fail("Les deux codes ne correspondent pas.");
+    }
+    if(stored){
+      const left=Math.ceil(((stored.until||0)-Date.now())/1000);
+      if(left>0) return fail("Patiente "+left+" secondes avant un nouvel essai.");
+      const code=$("#accessOld").value;
+      if(!code) return fail("Saisis ton code.");
+      const digest=await accessHash(code,stored.salt);
+      if(epoch!==gateEpoch) return;
+      if(readAccess()?.hash!==stored.hash) return requestAccess();
+      if(digest!==stored.hash){
+        const failures=(stored.failures||0)+1;
+        stored.failures=failures%5;
+        stored.until=failures>=5?Date.now()+30000:0;
+        localStorage.setItem(ACCESS_KEY,JSON.stringify(stored));
+        $("#accessOld").value="";
+        return fail(stored.until?"5 essais incorrects. Réessaie dans 30 secondes.":"Code incorrect.");
+      }
+      if(mode==="unlock" && (stored.failures||stored.until)){
+        localStorage.setItem(ACCESS_KEY,JSON.stringify({salt:stored.salt,hash:stored.hash}));
+      }
+    }
+    if(mode!=="unlock"){
+      const salt=asHex(crypto.getRandomValues(new Uint8Array(16)));
+      const hash=await accessHash(next,salt);
+      if(epoch!==gateEpoch) return;
+      if(readAccess()?.hash!==stored?.hash) return requestAccess();
+      localStorage.setItem(ACCESS_KEY,JSON.stringify({salt,hash}));
+      accessEnabled=true;
+    }
+    const redraw=started && mode!=="unlock";
+    openAccess();
+    if(redraw && !state) renderHome();
+    if(mode!=="unlock") toast("Code enregistré sur cet appareil.");
+  }catch(e){ fail("Accès au stockage impossible. Réessaie sans effacer tes données."); }
+  finally{ if(epoch===gateEpoch){ $("#accessGo").disabled=false; $("#accessCancel").disabled=false; } }
+};
+$("#accessInputs").onkeydown=e=>{
+  if(e.key!=="Enter") return;
+  e.preventDefault();
+  const next=e.target.nextElementSibling?.nextElementSibling;
+  if(next) next.focus(); else $("#accessGo").click();
+};
+window.addEventListener("storage",e=>{
+  if(e.key!==ACCESS_KEY && e.key!==null) return;
+  try{
+    if(e.oldValue && JSON.parse(e.oldValue).hash===readAccess()?.hash) return;
+  }catch(err){}
+  flushSave(); requestAccess();
+});
+function privacyCover(){
+  if(!accessEnabled) return;
+  if(!awaySince) awaySince=Date.now();
+  document.body.classList.add("masked");
+  if(gateMode) document.querySelectorAll("#accessInputs input").forEach(i=>i.value="");
+}
+function privacyResume(){
+  if(document.hidden) return;
+  if(accessEnabled && awaySince && Date.now()-awaySince>=60000) lockAccess();
+  awaySince=0;
+  document.body.classList.remove("masked");
+}
+document.addEventListener("visibilitychange",()=>document.hidden?privacyCover():privacyResume());
+window.addEventListener("pagehide",privacyCover);
+window.addEventListener("pageshow",privacyResume);
+async function boot(){
   try{ await DB.open(); DB.ok=true; }catch(e){ DB.ok=false; }
   if(DB.ok){
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
@@ -2252,7 +2441,8 @@ window.addEventListener("resize", setHeadH);
     if(id){ try{ const {st,ids}=await loadEDL(id); openState(st, ids, false); return; }catch(e){} }
   }
   renderHome();
-})();
+}
+requestAccess();
 
 // app installable et utilisable hors-ligne (uniquement quand la page est servie en http/https)
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
