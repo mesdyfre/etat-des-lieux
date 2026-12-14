@@ -1,7 +1,7 @@
 /* État des lieux — fonctionnement hors-ligne.
    L'app est servie depuis le cache du téléphone ; quand il y a du réseau, le cache est rafraîchi
    en arrière-plan et la nouvelle version s'affiche à l'ouverture suivante. */
-const CACHE = "edl-v6";
+const CACHE = "edl-v7";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -11,7 +11,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => /^edl-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

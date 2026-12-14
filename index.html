@@ -87,6 +87,14 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
 .home-head{padding:8px 4px 14px;}
 .home-head h1{margin:0; font-size:27px; letter-spacing:-.025em; line-height:1.15;}
 .home-head p{margin:4px 0 0; color:var(--ink-2);}
+.drive-panel{margin-bottom:16px; padding:12px; border-radius:16px; border:1px solid #d5dfff; background:#fff;}
+.drive-top{display:flex; align-items:center; gap:7px; color:var(--accent-d); font-weight:700; margin-bottom:5px;}
+.drive-top a{margin-left:auto; color:var(--accent-d); font-weight:600; padding:8px 0 8px 8px; font-size:13px;}
+.drive-panel .btn{font-size:14px; padding:12px 5px;}
+.drive-panel p{margin:8px 0 0; line-height:1.4;}
+.drive-how{margin-top:12px; font-size:14px;}
+.drive-how summary{color:var(--accent-d); cursor:pointer; padding:8px 0; font-weight:600;}
+.drive-how a{color:var(--accent-d);}
 .lg-top{display:flex; align-items:flex-start; gap:12px;}
 .lg-ico{flex:none; width:42px; height:42px; border-radius:12px; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center;}
 .lg-txt{flex:1; min-width:0;}
@@ -200,9 +208,39 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
 .todo .ic:last-child{color:var(--ink-3);}
 .progress-fill{height:100%; background:var(--accent); width:0%; border-radius:999px; transition:width .25s;}
 
+/* Retours privés et comparaison */
+#feedback{position:relative; width:42px; height:42px; color:var(--accent-d); background:var(--accent-soft);}
+#tbMode.hidden + #feedback{width:auto; border-radius:20px; padding:0 12px; gap:5px;}
+#tbMode.hidden + #feedback:before{content:"Retours";font-size:13px;font-weight:600;}
+#feedback.has-notes:after{content:""; position:absolute; top:4px; right:3px; width:8px; height:8px; border-radius:50%; background:var(--accent); border:2px solid white;}
+.return-row,.compare-row{display:flex; align-items:center; gap:9px; width:100%; min-height:48px; text-align:left; border:none; border-top:1px solid var(--line); padding:11px 0; background:transparent;}
+.return-row span,.compare-row span{flex:1; min-width:0; overflow-wrap:anywhere;}
+.return-row small,.compare-row small{display:block; font-size:12px; color:var(--ink-2); margin:3px 0;}
+.compare-row .ic{color:var(--accent);}
+.compare-row.warn .ic,.edit-warn{color:#b42318;}
+.return-status{font-size:12.5px; margin:5px 0 12px; color:var(--ink-2);}
+#shBody textarea{max-height:28vh;}
+.item button.nom{border:0; background:none; padding:6px 0; text-align:left; min-height:42px; line-height:1.35;}
+.item button.nom .ic{display:inline; margin-left:5px; vertical-align:-2px; color:var(--accent-d);}
+.item button.nom small{display:block; font-weight:500; color:var(--accent-d); font-size:13px; margin-top:3px;}
+.item .l1:has(input.nom){flex-wrap:wrap;}
+.item .l1 input.nom{flex:1 0 100%; font-size:16px;}
+.item input.desc{font-size:16px;}
+.item .desc,.item .change,.item .obs-entree{overflow-wrap:anywhere;}
+.change,.photo-origin{display:block; background:var(--accent-soft); color:#29428c; font-size:13px; padding:8px 10px; margin:8px 0 2px; border-radius:9px;}
+.item.corrected{background:#f8fafc; border:1px dashed #b6bece;}
+.corrected .l1{flex-wrap:wrap;}
+.corrected .nom{min-width:120px;}
+.item,.corrected{scroll-margin:calc(var(--head-h) + 10px) 0 90px;}
+.photo-origin{font-size:12.5px;}
+.thumbs img.copied{outline:2px solid var(--accent); outline-offset:1px;}
+#lightbox{overflow:auto;}
+#lbCaption{font-size:13px; color:white; text-align:center;}
+.btn:disabled{opacity:.5; cursor:default;}
+#report td{overflow-wrap:anywhere;}
 /* ---------- visionneuse photo ---------- */
 #lightbox{position:fixed; inset:0; z-index:60; background:rgba(10,14,20,.94); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:18px;}
-#lightbox img{max-width:100%; max-height:75vh; border-radius:12px;}
+#lightbox img{max-width:100%; max-height:62vh; object-fit:contain; border-radius:12px;}
 #lightbox .btn{background:#fff;}
 
 /* ---------- message ---------- */
@@ -250,10 +288,11 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
 #report .sig-table td{width:50%; height:110px; vertical-align:top; padding:6px;}
 #report .sig-table img{max-height:70px; max-width:95%;}
 #report tr.photo-row td{background:#fbfaf6; padding:4px 5px; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
-#report tr.photo-row img{max-height:118px; max-width:30%; margin:0 3px 3px 0; border:1px solid #999; object-fit:contain; vertical-align:top;}
-#report tr.photo-row img.ph-e{border:1px solid #b89a4a;}
-#report .ph-lab{font-size:9px; font-weight:bold; letter-spacing:.04em; text-transform:uppercase; color:#555; margin:2px 5px 2px 0; display:inline-block; vertical-align:top;}
-#report .gen-photos img{max-height:170px; max-width:31%; margin:0 4px 6px 0; border:1px solid #999; object-fit:contain;}
+#report .ph-lab{display:block; font-size:9px; font-weight:bold; color:#374151; margin:0 0 3px;}
+#report .shot{display:inline-block; margin:0 1% 0 0; width:23%; font-size:9px; vertical-align:top; text-align:center; break-inside:avoid;}
+#report .shot img{width:100%; height:33mm; margin:0; border:1px solid #cbd5e1; display:block; object-fit:contain; background:white;}
+#report .shot img.ph-e{border-color:#b89a4a;}
+#report .gen-photos{break-inside:avoid; margin-bottom:5px;}
 #report .checkline{font-size:10px; margin:2px 0;}
 #report .pagebreak{break-before:page;}
 #report .deg-list td{font-size:9.5px;}
@@ -269,6 +308,7 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
       <div class="sub" id="tbSub"></div>
     </div>
     <span class="badge-mode hidden" id="tbMode"></span>
+    <button id="feedback" class="round" data-act="feedback" data-ic="feedback" aria-label="Remarques sur l’application" title="Remarques sur l’application"></button>
   </div>
   <div id="tabs" class="hidden">
     <div class="seg3">
@@ -295,7 +335,9 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
 <div id="toast"></div>
 <div id="lightbox" class="hidden" data-act="lb-close">
   <img id="lbImg" alt="Photo">
+  <div id="lbCaption" class="hidden"></div>
   <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+    <button class="btn" id="lbReplace" data-act="lb-replace" data-ic="camera">Remplacer</button>
     <button class="btn" id="lbAnnot" data-act="annot" data-ic="edit">Annoter</button>
     <button class="btn danger" id="lbDel" data-act="lb-del" data-ic="trash">Supprimer</button>
     <button class="btn" data-act="lb-close">Fermer</button>
@@ -323,7 +365,10 @@ main{padding:16px 14px 110px; max-width:760px; margin:0 auto;}
   </div>
 </div>
 
-<input type="file" id="fileJson" accept=".json,.txt,application/json,text/plain" hidden>
+<input type="file" id="fileJson" hidden>
+<input type="file" id="fileDrivePDF" accept=".pdf,application/pdf" hidden>
+<input type="file" id="fileFeedback" accept=".json,.txt,application/json,text/plain" hidden>
+<input type="file" id="fileReplace" accept="image/*" capture="environment" hidden>
 <input type="file" id="filePhoto" accept="image/*" capture="environment" multiple hidden>
 
 <script>
@@ -343,6 +388,7 @@ const $  = s => document.querySelector(s);
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // icônes au trait (dessinées ici : aucune dépendance, tout reste hors-ligne)
 const ICONS = {
+  feedback:'<path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 13h5"/>',
   back:'<path d="M15 18l-6-6 6-6"/>',
   next:'<path d="M9 18l6-6-6-6"/>',
   camera:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>',
@@ -528,11 +574,18 @@ function findItem(id){
   }
   return null;
 }
-function allItems(){ const r=[]; state.sections.forEach(s=>s.groupes.forEach(g=>g.items.forEach(it=>r.push(it)))); return r; }
-function secStats(sec){ let t=0,f=0; sec.groupes.forEach(g=>g.items.forEach(it=>{ t++; if(it[fieldEtat()]) f++; })); return {t,f}; }
+const detailsOf=it=>({nom:it.nom||"",marque:it.marque||"",desc:it.desc||""});
+const equipmentTitle=it=>[it.nom,it.marque,it.desc].filter(Boolean).join(" · ");
+const changedEquipment=it=>!!it.origine && ["nom","marque","desc"].some(k=>(it.origine[k]||"")!==(it[k]||""));
+const absent=it=>it.qteSortie===0 && it.qteEntree!==0;
+const activeItems=g=>g.items.filter(it=>!it.rectification);
+const itemDone=(it,mode)=>mode==="sortie" ? !!it.etatSortie || it.qteSortie===0 : !!it.etatEntree;
+const exitState=it=>it.qteSortie===0?"Absent":it.etatSortie;
+function allItems(){ return state.sections.flatMap(s=>s.groupes.flatMap(activeItems)); }
+function secStats(sec){ const items=sec.groupes.flatMap(activeItems); return {t:items.length,f:items.filter(it=>itemDone(it,state.mode)).length}; }
 function isDeg(it){
-  if(state.mode!=="sortie") return false;
-  if(it.etatSortie==="Mauvais") return true;
+  if(state.mode!=="sortie" || it.rectification) return false;
+  if(it.qteSortie===0) return absent(it) && !!it.origine;
   const a=RANK[it.etatEntree], b=RANK[it.etatSortie];
   return !!(a && b && b<a) || manque(it)>0;
 }
@@ -541,7 +594,7 @@ const fieldQte = () => state.mode==="entree" ? "qteEntree" : "qteSortie";
 const hasQ = v => v!=="" && v!=null;
 const toQ = v => { const n=parseInt(v,10); return Number.isFinite(n) && n>=0 ? Math.min(n,999) : ""; };
 const manque = it => hasQ(it.qteEntree) && hasQ(it.qteSortie) && it.qteSortie<it.qteEntree ? it.qteEntree-it.qteSortie : 0;
-const manqueTxt = it => { const m=manque(it); return m ? `${m} manquant${m>1?"s":""}` : ""; };
+const manqueTxt = it => { const m=manque(it); return m ? `${m} manquant${m>1?"s":""}` : (absent(it)?"Absent":""); };
 const surplus = it => hasQ(it.qteEntree) && hasQ(it.qteSortie) && it.qteSortie>it.qteEntree ? it.qteSortie-it.qteEntree : 0;
 const surplusTxt = it => { const n=surplus(it); return n ? `${n} en plus` : ""; };
 // quantité retenue pour l'inventaire type du logement : après une sortie ou une visite, ce qui a réellement été compté
@@ -605,14 +658,15 @@ function shallowEDL(st){
 function mapPhotos(st, f){
   const two = o => { o.photos=(o.photos||[]).map(f).filter(Boolean); if(o.photosEntree) o.photosEntree=o.photosEntree.map(f).filter(Boolean); };
   st.photosGen=(st.photosGen||[]).map(f).filter(Boolean);
+  if(st.photosGenEntree) st.photosGenEntree=st.photosGenEntree.map(f).filter(Boolean);
   (st.compteurs||[]).forEach(two);
   st.sections.forEach(s=>s.groupes.forEach(g=>g.items.forEach(two)));
   return st;
 }
 // modèle d'inventaire d'un logement : la structure sans les états ni les photos
 function tplFrom(st){
-  return { compteurs: st.compteurs.map(c=>({nom:c.nom, infos:c.infos})),
-    sections: st.sections.map(s=>({ titre:s.titre, groupes:s.groupes.map(g=>({ titre:g.titre, meuble:!!g.meuble, items:g.items.map(it=>({nom:it.nom, desc:it.desc, qte:qteTpl(st, it)})) })) })) };
+  return {source:st.id, compteurs: st.compteurs.map(c=>({nom:c.nom, infos:c.infos, originalId:c.id})),
+    sections: st.sections.map(s=>({ titre:s.titre, groupes:s.groupes.map(g=>({ titre:g.titre, meuble:!!g.meuble, items:activeItems(g).map(it=>({...detailsOf(it), originalId:it.id, qte:qteTpl(st, it)})) })) })) };
 }
 async function persist(st, ids, syncLg){
   st.maj = Date.now();
@@ -623,14 +677,14 @@ async function persist(st, ids, syncLg){
     if(!id){ id = st.id+":"+gid(); added.set(p,id); news.push({id, edl:st.id, data:p}); }
     keep.add(id); return "ph:"+id;
   });
-  const items = st.sections.flatMap(s=>s.groupes.flatMap(g=>g.items));
-  const k = st.mode==="entree" ? "etatEntree" : "etatSortie";
-  light._n = items.length; light._f = items.filter(it=>it[k]).length;
+  const items = st.sections.flatMap(s=>s.groupes.flatMap(activeItems));
+  light._n = items.length; light._f = items.filter(it=>itemDone(it,st.mode)).length;
   light._ph = (st.photosGen||[]).length + items.reduce((a,it)=>a+(it.photos||[]).length,0) + st.compteurs.reduce((a,c)=>a+(c.photos||[]).length,0);
   const lg = syncLg && st.logementId
     ? { id:st.logementId, nom:st.bien, adresse:st.adresse, lieu:st.lieu, typeLogement:st.typeLogement, proprio:{...st.proprio}, mandataire:{...(st.mandataire||{})}, tpl:tplFrom(st), maj:st.maj }
     : null;
   await dbSave(light, news, keep, lg);
+  ids.forEach((id,data)=>{ if(!keep.has(id)) ids.delete(data); });
   added.forEach((id,data)=>ids.set(data,id));
 }
 async function loadEDL(id){
@@ -662,7 +716,12 @@ function normalizeEDL(d){
             if(d.mode==="sortie" && !it.etatEntree){ it.qteEntree=""; it.qteSortie=q.q; }
             else{ it.qteEntree=q.q; if(d.mode==="sortie" && it.qteSortie===undefined) it.qteSortie=q.q; } }
         } else it.qteEntree=toQ(it.qteEntree);
-        it.qteSortie = it.qteSortie===undefined ? "" : toQ(it.qteSortie); }); }); });
+        it.qteSortie = it.qteSortie===undefined ? "" : toQ(it.qteSortie);
+        it.marque=it.marque||"";
+        // Les anciens dossiers n'ont pas encore la copie de l'intitulé d'entrée.
+        if(d.mode==="sortie" && it.origine===undefined)
+          it.origine=(it.etatEntree||it.obsEntree||hasQ(it.qteEntree)||it.photosEntree?.length) ? detailsOf(it) : null;
+      }); }); });
   d.photosGen=d.photosGen||[]; d.sig=Object.assign({bailleur:null,locataire:null}, d.sig); d.restitCles=d.restitCles||{};
   d.mandataire = Object.assign({nom:"",adresse:""}, d.mandataire);
   d.coLocataires = (Array.isArray(d.coLocataires) ? d.coLocataires : []).map(c=>Object.assign({id:uid(), nom:"", email:"", tel:"", sig:null}, c));
@@ -681,6 +740,7 @@ function edlFromLogement(lg, mode){
     st.sections=(lg.tpl.sections||[]).map(s=>({ id:uid(), titre:s.titre||"", groupes:(s.groupes||[]).map(g=>({ id:uid(), titre:g.titre||"", meuble:!!g.meuble, items:(g.items||[]).map(i=>{
       const old = i.qte===undefined ? splitQte(i.nom) : null, q = old ? old.q : toQ(i.qte);
       const it=I(old ? old.nom : (i.nom||""), {d:i.desc||""});
+      it.marque=i.marque||"";
       if(mode==="sortie") it.qteSortie=q; else it.qteEntree=q;
       return it; }) })) }));
   }
@@ -700,7 +760,8 @@ function openState(st, ids, save, fresh){
 }
 async function goHome(){
   const vide = unsaved && !dirty;
-  await flushSave(); renderHome();
+  await flushSave(); if(dirty) return;
+  renderHome();
   if(vide) toast("Rien n'a été saisi : cet état des lieux n'a pas été créé.");
 }
 
@@ -716,14 +777,17 @@ function renderHome(){
   $("#app").className="";
   $("#app").innerHTML = `
     <div class="home-head"><h1>Mes logements</h1><p id="homeCount">&nbsp;</p></div>
+    <div class="drive-panel">
+      <div class="drive-top">${ic("cloud",20)} Google Drive <a href="${DRIVE_URL}" target="_blank" rel="noopener">Ouvrir Drive ↗</a></div>
+      <div class="row2">
+        <button class="btn soft" data-act="import">${ic("folder",16)} Importer</button>
+        <button class="btn primary" data-act="share-all">${ic("share",16)} Tout envoyer</button>
+      </div>
+      <p class="muted">Choisis <b>Drive</b> dans le menu du téléphone. La sauvegarde JSON contient tous les logements et leurs photos.</p>
+      <details class="drive-how"><summary>Comment retrouver ma sauvegarde ?</summary>Appuie sur <b>Importer</b>, puis sur ☰ dans le sélecteur de fichiers. Ouvre Drive et sélectionne ton fichier .json ou .json.txt. Si Drive est absent, télécharge le fichier dans l’application Drive et choisis-le dans Téléchargements.</details>
+    </div>
     <div id="homeList"></div>
     <button class="add-line" data-act="lg-add" style="margin:0 0 14px; padding:14px;">${ic("plus")} Ajouter un logement</button>
-    <div class="card">
-      <h3>Sauvegardes</h3>
-      <p class="muted" style="margin:0;">Un fichier de sauvegarde contient l'état des lieux complet avec ses photos. Envoie-le sur Google Drive pour le conserver, ou ouvre-le ici pour le récupérer sur ce téléphone.</p>
-      <button class="btn block" data-act="import" style="margin-top:14px;">${ic("folder")} Ouvrir une sauvegarde</button>
-      <button class="btn soft block" data-act="share-all">${ic("share")} Tout envoyer sur Drive</button>
-    </div>
     <p class="muted" style="text-align:center; font-size:12px; margin-top:16px;">Fonctionne hors-ligne · les données restent sur ce téléphone.<span id="usage"></span></p>`;
   setHeadH(); refreshHome(); navSync();
 }
@@ -781,6 +845,7 @@ async function showUsage(){
 /* ---------- feuille d'actions ---------- */
 let sheetActs=[];
 function sheet(title, text, acts, bodyHTML, closeLabel){
+  $("#toast").classList.remove("show");
   sheetActs=acts;
   $("#shClose").textContent=closeLabel||"Annuler";
   $("#shTitle").textContent=title;
@@ -793,12 +858,117 @@ function sheet(title, text, acts, bodyHTML, closeLabel){
       : `<button class="btn block ${a.cls||""}" data-act="sheet-do" data-idx="${i}">${inner}</button>`;
   }).join("");
   $("#sheet").classList.remove("hidden");
+  $("#sheet .sheet-box").scrollTop=0;
   navSync();
 }
 function closeSheet(){ $("#sheet").classList.add("hidden"); $("#shBody").innerHTML=""; navSync(); }
 // demande de confirmation avant une suppression
 function ask(title, text, label, fn){ sheet(title, text, [{ label, cls:"danger", icon:"trash", fn }]); }
 const buzz = () => { try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} };   // petit retour tactile
+
+/* Retours d'utilisation : un petit texte par clé, indépendant des dossiers et des signatures. */
+const RETURN_PREFIX="edl.retour.v1.";
+const remarks=new Map();
+let feedbackAvailable=true;
+function validRemark(r){
+  return r && typeof r.id==="string" && /^[a-z0-9-]{1,60}$/i.test(r.id) &&
+    typeof r.text==="string" && r.text.trim() && r.text.length<=5000 &&
+    typeof r.screen==="string" && r.screen.length<=80 &&
+    Number.isSafeInteger(r.time) && r.time>0 && r.time<=8640000000000000;
+}
+function refreshBubble(){
+  $("#feedback").classList.toggle("has-notes",remarks.size>0);
+  $("#feedback").title="Remarques sur l’application ("+remarks.size+")";
+}
+function loadRemarks(){
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key || !key.startsWith(RETURN_PREFIX)) continue;
+      try{ const r=JSON.parse(localStorage.getItem(key)); if(validRemark(r)) remarks.set(r.id,r); }catch(e){}
+    }
+  }catch(e){ feedbackAvailable=false; }
+  refreshBubble();
+}
+function storeRemark(r){
+  const keep=!!r.text.trim();
+  if(keep) remarks.set(r.id,r); else remarks.delete(r.id);
+  refreshBubble();
+  try{
+    if(keep) localStorage.setItem(RETURN_PREFIX+r.id,JSON.stringify(r));
+    else localStorage.removeItem(RETURN_PREFIX+r.id);
+    return true;
+  }catch(e){ feedbackAvailable=false; return false; }
+}
+const sortedRemarks=()=>Array.from(remarks.values()).sort((a,b)=>b.time-a.time);
+const whenRemark=r=>new Date(r.time).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+function feedbackSheet(id){
+  const screen=state ? modeLabel(state)+" · "+({inventaire:"Inventaire",cloture:"Clôture",infos:"Infos"})[tab] : "Accueil";
+  const current=remarks.get(id) || {id:gid(),time:Date.now(),screen,text:""};
+  const rows=sortedRemarks().filter(r=>r.id!==current.id);
+  sheet("Remarques sur l’application","Pour les correctifs, hors du rapport et des sauvegardes. Évite les noms et adresses.",
+    [],`
+    <label class="fl" for="returnText">${id?"Modifier la remarque":"Nouvelle remarque"} · ${esc(current.screen)}</label>
+    <textarea id="returnText" maxlength="5000" rows="3" placeholder="Ce qui gêne, ce que tu aimerais changer…">${esc(current.text)}</textarea>
+    <div class="return-status" id="returnState" role="status">${feedbackAvailable?"Enregistrement automatique sur ce téléphone.":"Stockage indisponible. Copie tes remarques avant de quitter."}</div>
+    <div class="row2">
+      <button class="btn soft" data-act="feedback">${ic("plus",16)} Nouvelle</button>
+      <button class="btn danger" id="removeRemark">${ic("trash",16)} Supprimer</button>
+    </div>
+    <button class="btn primary block" id="sendRemarks">${ic("share")} Exporter mes remarques</button>
+    <button class="btn block" id="loadRemarks">${ic("folder")} Importer des remarques</button>
+    ${rows.length?`<p class="lab-mini">Remarques enregistrées</p>`:""}
+    ${rows.map(r=>`<button class="return-row" data-act="feedback" data-id="${r.id}"><span><small>${esc(whenRemark(r))} · ${esc(r.screen)}</small>${esc(r.text.slice(0,120))}${r.text.length>120?"…":""}</span>${ic("edit",16)}</button>`).join("")}`, "Fermer");
+  const refresh=()=>{
+    $("#sendRemarks").disabled=!remarks.size;
+    $("#removeRemark").disabled=!remarks.has(current.id);
+    $("#sendRemarks").lastChild.textContent=" Exporter mes remarques"+(remarks.size?" ("+remarks.size+")":"");
+  };
+  refresh();
+  $("#returnText").oninput=e=>{
+    current.text=e.target.value; current.time=Date.now();
+    const saved=storeRemark(current);
+    $("#returnState").textContent=saved?(current.text.trim()?"Enregistrée sur ce téléphone":"Remarque vide, non conservée"):"Échec de l’enregistrement. Exporte tes remarques avant de quitter.";
+    refresh();
+  };
+  $("#removeRemark").onclick=()=>ask("Supprimer cette remarque ?","Les autres remarques restent sur le téléphone.","Supprimer",()=>{
+    if(!storeRemark({...current,text:""})) toast("Suppression non enregistrée.");
+    feedbackSheet();
+  });
+  $("#loadRemarks").onclick=()=>$("#fileFeedback").click();
+  $("#sendRemarks").onclick=exportRemarks;
+}
+function exportRemarks(){
+  const list=sortedRemarks(); if(!list.length) return;
+  const txt=list.map((r,i)=>(i+1)+". "+whenRemark(r)+" · "+r.screen+"\n"+r.text.trim()).join("\n\n");
+  const json=JSON.stringify({edlRetours:1,remarques:list},null,2), base="retours-edl-"+today();
+  const file=shareableFile(json,base);
+  const acts=[{label:"Copier le texte",icon:"copy",cls:"primary",keep:true,fn:async()=>{
+    try{ await navigator.clipboard.writeText(txt); toast("Copié. Colle le texte dans la conversation."); }
+    catch(e){ const t=$("#returnPreview"); if(t){ t.focus(); t.select(); toast("Texte sélectionné. Choisis Copier."); } }
+  }}];
+  if(file) acts.push({label:"Partager le fichier",icon:"share",keep:true,fn:()=>navigator.share({files:[file]}).catch(e=>{ if(e.name!=="AbortError") toast("Partage impossible. Télécharge le fichier."); })});
+  acts.push({label:"Télécharger le fichier JSON",icon:"download",keep:true,fn:()=>downloadBlob(new Blob([json],{type:"application/json"}),base+".json")});
+  sheet("Exporter les remarques","Colle le texte ou joins le fichier à la conversation pour demander les correctifs. Le fichier se réimporte aussi dans la bulle.",acts,
+    `<textarea readonly rows="5" aria-label="Aperçu des remarques" id="returnPreview">${esc(txt)}</textarea>`,"Fermer");
+}
+$("#fileFeedback").onchange=async e=>{
+  const file=e.target.files[0]; e.target.value=""; if(!file) return;
+  try{
+    const pack=JSON.parse(await file.text());
+    if(pack?.edlRetours!==1 || !Array.isArray(pack.remarques) || !pack.remarques.every(validRemark)) throw Error();
+    let count=0, ok=true;
+    for(const {id,text,screen,time} of pack.remarques){
+      const old=remarks.get(id);
+      if(old && old.time>=time) continue;
+      if(!storeRemark({id,text,screen,time})) ok=false;
+      count++;
+    }
+    feedbackSheet();
+    toast(ok?(count?count+" remarque"+(count>1?"s importées.":" importée."):"Remarques déjà présentes."):"Stockage indisponible. Exporte avant de quitter.");
+  }catch(e){ toast("Choisis un fichier de remarques exporté depuis la bulle."); }
+};
+loadRemarks();
 
 /* ---------- bouton Retour d'Android : ferme ce qui est ouvert au lieu de quitter l'app ---------- */
 let navGuard=false, navSkip=false;
@@ -814,9 +984,9 @@ function navApply(){
 window.addEventListener("popstate", ()=>{
   if(navSkip){ navSkip=false; return; }
   navGuard=false;
-  if(shown("#annot")) annotClose();
+  if(shown("#sheet")) closeSheet();
+  else if(shown("#annot")) annotClose();
   else if(shown("#lightbox")) $("#lightbox").classList.add("hidden");
-  else if(shown("#sheet")) closeSheet();
   else if(state){ goHome(); return; }
   navSync();
 });
@@ -876,6 +1046,71 @@ function lgCopyTpl(l){
       refreshHome(); toast("Inventaire repris.");
     } })));
 }
+// Réutilisation volontaire des photos constatées à la dernière sortie du même logement.
+// Les anciens modèles n'ont pas d'identifiants. On exige alors une correspondance unique.
+function photoLinks(src,dest,tpl){
+  const links=[];
+  function pair(kind,sources,targets){
+    const key=x=>JSON.stringify([x.path,x.item.nom,x.item.marque||"",x.item.desc||"",x.item.infos||""]);
+    for(const s of sources){
+      if(!s.item.photos?.length || s.item.rectification || s.item.qteSortie===0) continue;
+      const byId=tpl?.source===src.id && s.item.id;
+      const matches=byId ? targets.filter(t=>t.originalId===s.item.id) : targets.filter(t=>key(t)===key(s));
+      if(matches.length!==1 || (!byId && sources.filter(other=>key(other)===key(s)).length!==1)) continue;
+      const target=matches[0].item;
+      if(target.qteEntree!==0) links.push({kind,target,photos:s.item.photos});
+    }
+  }
+  const contents=(d,t)=>d.sections.flatMap((s,si)=>s.groupes.flatMap((g,gi)=>g.items.map((item,ii)=>({
+    item,path:[s.titre,g.titre],originalId:t?.sections?.[si]?.groupes?.[gi]?.items?.[ii]?.originalId
+  }))));
+  const meters=(d,t)=>d.compteurs.map((item,i)=>({item,originalId:t?.compteurs?.[i]?.originalId}));
+  pair("items",contents(src),contents(dest,tpl));
+  pair("meters",meters(src),meters(dest,tpl));
+  if(src.photosGen?.length) links.push({kind:"general",target:dest,photos:src.photosGen});
+  return links;
+}
+function startEntry(lg){
+  const dest=edlFromLogement(lg,"entree");
+  const bare=()=>openState(dest,new Map(),false,true);
+  const latest=edlsOf(lg.id).filter(e=>e.mode==="sortie"&&!e.inter && (!e.date || e.date<=today()))
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"") || b.maj-a.maj)[0];
+  if(!latest) return bare();
+  const links=photoLinks(latest,dest,lg.tpl);
+  const count=kind=>links.filter(x=>x.kind===kind).reduce((n,x)=>n+x.photos.length,0);
+  if(!links.length){
+    bare();
+    if(latest._ph) toast("Aucune photo de sortie ne correspond aux éléments actuels.");
+    return;
+  }
+  const date=latest.date?frDate(latest.date):"date non précisée";
+  const choices=[["items","Éléments de l’inventaire"],["general","Vues générales"],["meters","Compteurs · anciens relevés"]].filter(([k])=>count(k));
+  const ignored=Math.max(0,(latest._ph||0)-links.reduce((n,x)=>n+x.photos.length,0));
+  sheet("Reprendre les photos ?", "Sortie du "+date+(allSigs(latest).every(Boolean)?"":" · non signée par tous")+". Les copies seront identifiées dans le rapport. Vérifie qu’elles correspondent toujours au logement.",
+    [{label:"Reprendre la sélection",icon:"camera",cls:"primary",keep:true,fn:async()=>{
+      const selection=new Set(Array.from(document.querySelectorAll("[data-photo-kind]:checked"),b=>b.dataset.photoKind));
+      if(!selection.size){ toast("Coche une catégorie ou choisis Sans photos."); return; }
+      const button=$("#shBtns button"); button.disabled=true;
+      try{
+        const {st}=await loadEDL(latest.id);
+        if(!button.isConnected || !shown("#sheet") || state) return;
+        if(st.logementId!==lg.id || st.mode!=="sortie" || st.inter || st.maj!==latest.maj) throw Error();
+        let n=0;
+        for(const {kind,target,photos} of photoLinks(st,dest,lg.tpl)){
+          if(!selection.has(kind)) continue;
+          target[kind==="general"?"photosGen":"photos"]=[...photos];
+          target.reprises=photos.map(()=>date); n+=photos.length;
+        }
+        if(!n){ toast("Photos indisponibles. Tu peux commencer sans photos."); return; }
+        closeSheet(); openState(dest,new Map(),true);
+        toast(n+" photo"+(n>1?"s copiées.":" copiée.")+" Touche une photo pour la remplacer ou la supprimer.");
+      }catch(e){ toast("Impossible de reprendre cette sortie. Rouvre le logement."); }
+      finally{ button.disabled=false; }
+    }},{label:"Sans photos",fn:bare}],
+    choices.map(([k,label])=>`<label class="check-line"><input type="checkbox" data-photo-kind="${k}" ${k==="meters"?"":"checked"}><span>${label} (${count(k)})</span></label>`).join("")+
+      (ignored?`<p class="muted">${ignored} photo(s) sans correspondance certaine restent dans la sortie.</p>`:"")+
+      '<p class="muted">Les anciens relevés, les locataires et les signatures ne sont pas repris.</p>');
+}
 function lgSortie(id, inter){
   const l=findLg(id); if(!l) return;
   const ent=edlsOf(id).filter(e=>e.mode==="entree").sort((a,b)=>(b.date||"").localeCompare(a.date||"") || (b.maj||0)-(a.maj||0));
@@ -932,7 +1167,7 @@ function openEditor(){
   $("#tbTitle").textContent = firstLine(state.bien) || "État des lieux";
   $("#tbSub").textContent = firstLine(state.adresse) || (state.typeLogement==="vide" ? "Location vide" : "Location meublée");
   if(!state.sections.some(s=>s.id===curSec)) curSec = state.sections[0] ? state.sections[0].id : null;
-  saveMark(DB.ok?"Enregistré":"Non enregistré", DB.ok?"":"ko");
+  saveMark(unsaved?"Nouveau":DB.ok?"Enregistré":"Non enregistré", DB.ok?"":"ko");
   renderTab(); navSync();
 }
 function setTab(t){ tab=t; renderTab(); window.scrollTo(0,0); }
@@ -1010,8 +1245,8 @@ function renderInfos(){
         <label class="fl">Relevé entrée</label><input type="text" data-cid="${c.id}" data-cfield="releveEntree" value="${esc(c.releveEntree)}" placeholder="Index : … kWh">
         ${sortie?`<label class="fl">${s.inter?"Relevé du jour":"Relevé sortie"}</label><input type="text" data-cid="${c.id}" data-cfield="releveSortie" value="${esc(c.releveSortie)}" placeholder="Index : … kWh">`:""}
         <label class="fl">Informations</label><textarea data-cid="${c.id}" data-cfield="infos" rows="2" placeholder="Type, emplacement, PRM…">${esc(c.infos)}</textarea>
-        ${sortie&&(c.photosEntree||[]).length?`<div class="lab-mini">Photos à l'entrée</div><div class="thumbs entree">${c.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbce" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}
-        ${(c.photos||[]).length?`<div class="thumbs">${c.photos.map((p,i)=>`<img src="${p}" data-act="lbc" data-id="${c.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
+        ${sortie&&c.photosEntree?.length?`<div class="lab-mini">Photos à l'entrée</div>${photoThumbs(c,"lbce",true)}`:""}
+        ${photoThumbs(c,"lbc")}
       </div>`).join("")}
     </div>
     <button class="add-line" data-act="add-compteur" style="margin-top:10px;">${ic("plus",16)} Ajouter un compteur (eau, gaz…)</button>
@@ -1024,7 +1259,62 @@ const curSection = () => state.sections.find(s=>s.id===curSec) || state.sections
 // éléments de la pièce encore sans état (et, à la sortie, qui ont un état d'entrée à reprendre)
 function bulkTodo(sec){
   const k=fieldEtat(), sortie=state.mode==="sortie";
-  return sec.groupes.flatMap(g=>g.items).filter(it=>!it[k] && (!sortie || it.etatEntree));
+  return sec.groupes.flatMap(activeItems).filter(it=>!it[k] && (!sortie || (it.qteSortie!==0 && it.etatEntree && !changedEquipment(it))));
+}
+function editEquipment(id){
+  const found=findItem(id); if(!found || isLocked()) return;
+  const {it}=found, sortie=state.mode==="sortie", key=fieldQte();
+  const before=sortie && it.origine ? "À l’entrée · "+equipmentTitle(it.origine)+(hasQ(it.qteEntree)?" × "+it.qteEntree:"") : "";
+  const actions=[
+    {label:"Enregistrer",cls:"primary",icon:"check",keep:true,fn:()=>{
+      if(isLocked()) return lockSheet();
+      const nom=$("#eqName").value.trim(), q=$("#eqCount").value.trim();
+      if(!nom){ $("#eqName").focus(); toast("Renseigne l’intitulé."); return; }
+      if(!/^\d{0,3}$/.test(q) || (!q && sortie && hasQ(it.qteEntree))){
+        $("#eqCount").focus(); toast("Indique un nombre de 0 à 999."); return;
+      }
+      it.nom=nom; it.marque=$("#eqBrand").value.trim(); it.desc=$("#eqDesc").value.trim();
+      it[key]=toQ(q);
+      if(sortie) it.motif=$("#eqReason").value.trim();
+      closeSheet(); rerenderItem(id); scheduleSave();
+    }},
+    {label:it.origine?"Retirer ou signaler une absence":"Supprimer l’élément",icon:"trash",cls:"danger",fn:()=>removeEquipment(id)}
+  ];
+  sheet("Modifier l’élément",before,actions,`
+    <label class="fl" for="eqName">Intitulé</label>
+    <input type="text" id="eqName" value="${esc(it.nom)}" placeholder="Aspirateur">
+    <label class="fl" for="eqBrand">Marque et modèle</label>
+    <input type="text" id="eqBrand" value="${esc(it.marque)}" placeholder="Dyson V12">
+    <label class="fl" for="eqDesc">Description</label>
+    <input type="text" id="eqDesc" value="${esc(it.desc)}" placeholder="Couleur, accessoires, référence…">
+    <label class="fl" for="eqCount">Quantité${sortie?" · 0 si absent":""}</label>
+    <input type="text" id="eqCount" inputmode="numeric" value="${esc(it[key])}" placeholder="Non compté">
+    ${sortie?`<label class="fl" for="eqReason">Motif du changement (facultatif)</label>
+      <textarea id="eqReason" rows="2" placeholder="Remplacé en cours de bail…">${esc(it.motif)}</textarea>`:""}`);
+}
+function removeEquipment(id){
+  const f=findItem(id); if(!f || isLocked()) return;
+  const it=f.it;
+  if(state.mode==="sortie" && it.origine){
+    sheet("Retirer « "+(it.nom||"cet élément")+" » ?", "L’état des lieux d’entrée reste intact.",[
+      {label:"Absent · mettre à 0",cls:"primary",fn:()=>{
+        it.qteSortie=0; rerenderItem(id); scheduleSave();
+      }},
+      {label:"Erreur à l’entrée · retirer de la liste",cls:"danger",keep:true,fn:()=>{
+        const reason=$("#eqCorrection").value.trim();
+        if(!reason){ $("#eqCorrection").focus(); toast("Précise l’erreur pour garder une trace."); return; }
+        it.rectification=reason;
+        closeSheet(); renderInventaire(); updateProgress(); scheduleSave();
+        toast("Retiré. Tu peux le rétablir dans Clôture.");
+      }}
+    ],`<p class="muted">Un objet réellement absent reste dans le comparatif. En cas d’erreur de saisie, il figurera dans les rectifications du rapport, sans être compté comme manquant.</p>
+        <label class="fl" for="eqCorrection">Motif si erreur à l’entrée</label>
+        <textarea id="eqCorrection" rows="2" placeholder="Ex. Doublon dans l’inventaire d’origine"></textarea>`);
+    return;
+  }
+  const go=()=>{ const g=findItem(id); if(g){ g.grp.items.splice(g.idx,1); renderInventaire(); updateProgress(); scheduleSave(); } };
+  if(!it.nom.trim() && !it.etatEntree && !it.etatSortie && !it.photos.length) go();
+  else ask("Supprimer cet élément ?", "« "+(it.nom||"Sans nom")+" » sera retiré de cette pièce"+(it.photos.length?" avec ses photos.":"."), "Supprimer", go);
 }
 function itemHTML(it){
   const sortie = state.mode==="sortie";
@@ -1034,25 +1324,28 @@ function itemHTML(it){
   const q = it[fieldQte()], mq = manqueTxt(it), ecart = mq || surplusTxt(it);
   const qteHTML = hasQ(q)
     ? `<div class="qte"><button data-act="qte" data-id="${it.id}" data-d="-1" aria-label="Un de moins">−</button><input type="text" inputmode="numeric" data-qid="${it.id}" value="${q}" aria-label="Quantité"><button data-act="qte" data-id="${it.id}" data-d="1" aria-label="Un de plus">+</button></div>`
-    : (editing || !sortie || !it.etatEntree ? `<button class="qte-add" data-act="qte" data-id="${it.id}" data-d="1" aria-label="Indiquer une quantité">Qté</button>` : "");
+    : `<button class="qte-add" data-act="qte" data-id="${it.id}" data-d="1" aria-label="Indiquer une quantité">Qté</button>`;
   return `
   <div class="item ${stClass(cur)} ${deg?"deg":""}" data-item="${it.id}">
     <div class="l1">
       ${editing
         ? `<input class="nom" type="text" data-id="${it.id}" data-field="nom" value="${esc(it.nom)}" placeholder="Élément">`
-        : `<div class="nom">${esc(it.nom) || `<span class="muted">Sans nom</span>`}</div>`}
+        : `<button class="nom" data-act="edit-item" data-id="${it.id}" aria-label="Modifier ${esc(it.nom||"l’élément")}">${esc(it.nom)||"Sans nom"}${ic("edit",14)}${it.marque?`<small>${esc(it.marque)}</small>`:""}</button>`}
       ${qteHTML}
       <button class="icon-btn obs-add ${showObs||editing?"hidden":""}" data-act="obs-open" aria-label="${sortie?"Ajouter une dégradation ou une observation":"Ajouter une observation"}">${ic("note")}</button>
       <button class="icon-btn photo-btn" data-act="photo" data-id="${it.id}" aria-label="Ajouter une photo">${ic("camera")}${nPh?`<span class="n">${nPh}</span>`:""}</button>
       ${editing?`<button class="icon-btn" data-act="del-item" data-id="${it.id}" aria-label="Supprimer">${ic("trash")}</button>`:""}
     </div>
     ${editing
-      ? `<input class="desc" type="text" data-id="${it.id}" data-field="desc" value="${esc(it.desc)}" placeholder="Description (facultatif)">`
+      ? `<input class="desc" type="text" data-id="${it.id}" data-field="marque" value="${esc(it.marque)}" placeholder="Marque et modèle">
+         <input class="desc" type="text" data-id="${it.id}" data-field="desc" value="${esc(it.desc)}" placeholder="Description (facultatif)">`
       : (it.desc?`<div class="desc">${esc(it.desc)}</div>`:"")}
-    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}${hasQ(it.qteEntree)?` · qté <b>${it.qteEntree}</b>`:""}</div><span class="manq ${mq?"":"plus"} ${ecart?"":"hidden"}">${ecart}</span>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${(it.photosEntree||[]).length?`<div class="thumbs entree">${it.photosEntree.map((p,i)=>`<img src="${p}" data-act="lbe" data-id="${it.id}" data-idx="${i}" alt="Photo entrée ${i+1}">`).join("")}</div>`:""}`:""}
-    <div class="chips">${ETATS.map(e=>`<button class="chip ${chipClass(e)} ${cur===e?"on":""}" data-act="etat" data-id="${it.id}" data-val="${esc(e)}">${esc(e)}</button>`).join("")}</div>
+    ${sortie && changedEquipment(it)?`<div class="change">À l’entrée · ${esc(equipmentTitle(it.origine))}</div>`:""}
+    ${sortie && it.motif?`<div class="desc">Motif · ${esc(it.motif)}</div>`:""}
+    ${sortie?`<div class="pill-entree">Entrée : <b>${esc(it.etatEntree||"—")}</b>${it.noteEntree?` · ${esc(it.noteEntree)}`:""}${hasQ(it.qteEntree)?` · qté <b>${it.qteEntree}</b>`:""}</div><span class="manq ${mq?"":"plus"} ${ecart?"":"hidden"}">${ecart}</span>${it.obsEntree?`<div class="obs-entree">${esc(it.obsEntree)}</div>`:""}${photoThumbs(it,"lbe",true)}`:""}
+    <div class="chips ${sortie && q===0?"hidden":""}">${ETATS.map(e=>`<button class="chip ${chipClass(e)} ${cur===e?"on":""}" data-act="etat" data-id="${it.id}" data-val="${esc(e)}">${esc(e)}</button>`).join("")}</div>
     <textarea class="obs ${showObs?"":"hidden"}" data-id="${it.id}" data-field="${sortie?"obs":"obsEntree"}" rows="1" placeholder="${sortie?"Dégradations / observations":"Observations"}">${esc(obs)}</textarea>
-    ${nPh?`<div class="thumbs">${it.photos.map((p,i)=>`<img src="${p}" data-act="lb" data-id="${it.id}" data-idx="${i}" alt="Photo ${i+1}">`).join("")}</div>`:""}
+    ${photoThumbs(it,"lb")}
   </div>`;
 }
 function renderRooms(center){
@@ -1089,7 +1382,7 @@ function renderInventaire(){
         ${editing
           ? `<div class="grp-head"><input type="text" data-gid="${g.id}" value="${esc(g.titre)}" placeholder="Catégorie (facultatif)"><button class="icon-btn" data-act="del-grp" data-id="${g.id}" aria-label="Supprimer la catégorie">${ic("trash")}</button></div>`
           : (g.titre?`<div class="grp-head"><span class="t">${esc(g.titre)}</span></div>`:"")}
-        ${g.items.map(itemHTML).join("")}
+        ${activeItems(g).map(itemHTML).join("")}
         ${editing?`<button class="add-line" data-act="add-item" data-id="${g.id}">${ic("plus",16)} Élément</button>`:""}
       </div>`).join("")}
     ${editing?`
@@ -1107,11 +1400,20 @@ function refreshQte(it){
   const mq=manqueTxt(it), ecart=mq || surplusTxt(it), tag=card.querySelector(".manq");
   if(tag){ tag.textContent=ecart; tag.classList.toggle("hidden", !ecart); tag.classList.toggle("plus", !mq); }
   card.classList.toggle("deg", isDeg(it));
+  if(state.mode==="sortie"){
+    card.querySelector(".chips").classList.toggle("hidden",it.qteSortie===0);
+    if(isDeg(it)){ card.querySelector(".obs").classList.remove("hidden"); card.querySelector(".obs-add").classList.add("hidden"); }
+    updateSectionCounts(it.id);
+  }
 }
 function rerenderItem(id){
   const card = document.querySelector(`[data-item="${id}"]`);
   const f = findItem(id);
   if(card && f) card.outerHTML = itemHTML(f.it);
+  updateSectionCounts(id);
+}
+function updateSectionCounts(id){
+  const f=findItem(id);
   if(f && f.sec.id===curSec){
     const {t,f:done}=secStats(f.sec), b=$("#secCount"), bb=$("#bulkBox");
     if(b){ b.textContent=`${done}/${t}`; b.classList.toggle("done", done===t&&t>0); }
@@ -1141,19 +1443,61 @@ function todoList(){
 function todoHTML(){
   const td=todoList();
   return `<div class="card">
-    <h3>${td.length ? "À compléter avant de signer" : "Prêt à signer"}</h3>
+    <h3>${td.length ? "À compléter avant de signer" : "Saisie complète"}</h3>
     ${td.length
       ? td.map(x=>`<button class="todo" ${x.to ? `data-act="go" data-to="${x.to}"${x.sec?` data-id="${x.sec}"`:""}` : "disabled"}>${ic("alert",16)}<span>${esc(x.txt)}</span>${x.to?ic("next",16):""}</button>`).join("")
       : `<div class="req ok">${ic("check",16)}<span>Toutes les informations et tous les éléments sont renseignés.</span></div>`}
   </div>`;
 }
+// Le bilan porte uniquement sur les données constatées, jamais sur une analyse des images.
+function compareInventory(s){
+  const rows=[], corrections=[];
+  let pending=0, matched=0, references=0;
+  for(const sec of s.sections) for(const g of sec.groupes) for(const it of g.items){
+    const place=[sec.titre,g.titre].filter(Boolean).join(" › ");
+    if(it.origine) references++;
+    if(it.rectification){ corrections.push({place,it}); continue; }
+    const reasons=[];
+    if(!itemDone(it,s.mode)) pending++;
+    if(!it.origine) reasons.push(s.entreeId?"Ajout à l’inventaire":"Sans référence d’entrée");
+    else if(!it.etatEntree) reasons.push("État d’entrée non renseigné");
+    if(changedEquipment(it)) reasons.push(equipmentTitle(it.origine)+" → "+equipmentTitle(it));
+    if(it.qteSortie!==0 && it.etatSortie && it.etatEntree && it.etatSortie!==it.etatEntree)
+      reasons.push(it.etatEntree+" → "+it.etatSortie);
+    if(it.etatSortie==="NC" && it.qteSortie!==0) reasons.push("État non comparable");
+    if(manqueTxt(it)||surplusTxt(it)) reasons.push(manqueTxt(it)||surplusTxt(it));
+    else if(it.origine && hasQ(it.qteEntree)!==hasQ(it.qteSortie))
+      reasons.push(hasQ(it.qteEntree)?"Quantité à vérifier":"Quantité précisée");
+    if(it.motif) reasons.push(it.motif);
+    if(it.obs?.trim() && it.obs.trim()!==it.obsEntree?.trim()) reasons.push("Observation ajoutée");
+    if(reasons.length) rows.push({place,it,reason:reasons.join(" · ")});
+    else if(itemDone(it,s.mode)) matched++;
+  }
+  const count=rows.length;
+  const label=!references?"Aucun inventaire d’entrée comparable":
+    count?count+" élément"+(count>1?"s":"")+" à vérifier":
+    pending?"Comparaison en cours":corrections.length?"Inventaire rectifié":"Aucun écart relevé dans l’inventaire";
+  const detail=[matched+" à l’identique",pending+" à renseigner",corrections.length+" rectification"+(corrections.length>1?"s":"")].join(" · ");
+  return {rows,corrections,label,detail,matched,pending};
+}
+function compareHTML(s){
+  const c=compareInventory(s);
+  return `<div class="card" id="comparison"><h3>Comparaison avec l’entrée</h3>
+    <b>${c.label}</b><p class="muted" style="margin:3px 0 8px">${c.detail}</p>
+    ${c.rows.map(({place,it,reason})=>`<button class="compare-row ${isDeg(it)?"warn":""}" data-act="compare-go" data-id="${esc(it.id)}">
+      <span><small>${esc(place)}</small><b>${esc(it.nom)}</b><br>${esc(reason)}</span>${ic("next",16)}</button>`).join("")}
+    ${c.corrections.length?"<h3>Rectifications de l’entrée</h3>":""}
+    ${c.corrections.map(({place,it})=>`<div class="item corrected"><div class="l1"><span class="nom">${esc(it.origine?.nom||it.nom)}</span><button class="btn sm" data-act="restore-item" data-id="${esc(it.id)}">Rétablir</button></div><div class="desc">${esc(place)} · ${esc(it.rectification)}</div></div>`).join("")}
+    <p class="muted">Contrôle des éléments, marques, états et quantités saisis. Compare les photos sur place.</p></div>`;
+}
 const qteCle = it => { const q = hasQ(it.qteSortie) ? it.qteSortie : it.qteEntree; return hasQ(q) ? ` × ${q}` : ""; };
 function renderCloture(){
   const s=state, sortie = s.mode==="sortie";
   const cleSec = s.sections.find(x=>x.titre.toLowerCase().includes("clé"));
-  const cleItems = cleSec ? cleSec.groupes.flatMap(g=>g.items) : [];
+  const cleItems = cleSec ? cleSec.groupes.flatMap(activeItems) : [];
   $("#app").innerHTML = `
   ${todoHTML()}
+  ${sortie?compareHTML(s):""}
   <div class="card">
     <h3>Notes & observations générales</h3>
     <textarea data-path="notes" rows="3" placeholder="Observations générales…">${esc(s.notes)}</textarea>
@@ -1184,7 +1528,8 @@ function renderCloture(){
   <div class="card">
     <h3>Vues générales (photos)</h3>
     <p class="muted">Vues d'ensemble des pièces, ajoutées à la fin du rapport.</p>
-    ${(s.photosGen||[]).length?`<div class="thumbs" style="margin-top:6px;">${s.photosGen.map((p,i)=>`<img src="${p}" data-act="lbg" data-idx="${i}" style="width:74px;height:74px;" alt="Vue ${i+1}">`).join("")}</div>`:""}
+    ${sortie&&s.photosGenEntree?.length?`<div class="lab-mini">Vues à l’entrée</div>${photoThumbs(s,"lbge",true)}`:""}
+    ${photoThumbs(s,"lbg")}
     <button class="add-line" data-act="photo-gen" style="margin-top:10px;">${ic("camera",16)} Ajouter des photos</button>
   </div>
   <div class="card">
@@ -1195,10 +1540,16 @@ function renderCloture(){
     ${coLocs().map(c=>sigPadHTML("co:"+c.id, `Le locataire — ${c.nom||"…"}`)).join("")}
   </div>  <div class="card">
     <h3>Finaliser</h3>
-    <button class="btn primary block" data-act="print" style="padding:14px;">${ic("print")} Générer le rapport PDF</button>
-    <button class="btn soft block" data-act="share">${ic("cloud")} Sauvegarder sur Drive</button>
-    <button class="btn block ghost" data-act="export">${ic("download")} Enregistrer le fichier sur cet appareil</button>
-    <p class="muted" style="margin-top:10px;"><b>PDF</b> : « Imprimer » → « Enregistrer au format PDF », puis choisis Google Drive comme emplacement. C'est le document à remettre au locataire.<br><b>Sauvegarde</b> : le fichier complet avec les photos. Il permet de préparer la sortie depuis un autre téléphone, même des années plus tard.</p>
+    <p class="muted">Pour le locataire, choisis « Enregistrer au format PDF » puis ton dossier Drive ou Téléchargements.</p>
+    <button class="btn primary block" data-act="print">${ic("print")} Générer le PDF avec photos</button>
+    <button class="btn block" data-act="share-pdf">${ic("share")} Partager un PDF déjà enregistré</button>
+  </div>
+  <div class="card">
+    <div class="drive-top">${ic("cloud",20)} Google Drive <a href="${DRIVE_URL}" target="_blank" rel="noopener">Ouvrir Drive ↗</a></div>
+    <p class="muted">Pour rouvrir ce dossier, conserve sa sauvegarde JSON avec les photos. Sélectionne Drive, choisis le dossier, puis touche Enregistrer.</p>
+    <button class="btn primary block" data-act="share">${ic("cloud")} Envoyer ce dossier sur Drive</button>
+    <button class="btn block" data-act="export">${ic("download")} Télécharger la sauvegarde</button>
+    <details class="drive-how"><summary>Drive ne s’affiche pas ?</summary>Télécharge la sauvegarde puis ouvre <a href="${DRIVE_URL}" target="_blank" rel="noopener">Google Drive</a>. Touche « + », « Importer » et choisis le fichier dans Téléchargements. Pour le récupérer dans l’application, reviens à Mes logements → Importer.</details>
   </div>`;
   sigKeys().forEach(initPad);
 }
@@ -1236,7 +1587,7 @@ function clearPad(key){
 /* ---------- progression ---------- */
 function updateProgress(){
   if(!state) return;
-  const items=allItems(); const done=items.filter(it=>it[fieldEtat()]).length;
+  const items=allItems(); const done=items.filter(it=>itemDone(it,state.mode)).length;
   const pct = items.length ? Math.round(done/items.length*100) : 0;
   $("#pgLabel").textContent = `${done} / ${items.length} éléments renseignés`;
   $("#pgPct").textContent = pct+" %";
@@ -1246,6 +1597,14 @@ function updateProgress(){
 /* ============================================================
    PHOTOS
    ============================================================ */
+function photoThumbs(owner,act,entry=false){
+  const arr=owner===state ? (entry?owner.photosGenEntree:owner.photosGen) : (entry?owner.photosEntree:owner.photos);
+  if(!arr?.length) return "";
+  const dates=(entry?owner.reprisesEntree:owner.reprises)||[];
+  const from=dates.find(Boolean);
+  return (from?`<div class="photo-origin">Cadre bleu · photo reprise de la sortie du ${esc(from)}</div>`:"")+
+    `<div class="thumbs ${entry?"entree":""}">${arr.map((p,i)=>`<img src="${esc(p)}" class="${dates[i]?"copied":""}" data-act="${act}" data-id="${esc(owner.id)}" data-idx="${i}" data-from="${esc(dates[i])}" alt="Photo ${entry?"d’entrée ":""}${i+1}">`).join("")}</div>`;
+}
 // date et heure de la prise de vue, incrustées en bas à droite de la photo
 function stampDate(ctx, w, h, d){
   const p=n=>String(n).padStart(2,"0");
@@ -1315,48 +1674,81 @@ function shareableFile(json, base){
   }
   return null;
 }
+function driveHelp(name,downloaded=false){
+  sheet(downloaded?"Téléchargement demandé":"Importer dans Google Drive",
+    "Dans Drive, touche « + » puis « Importer ». Sélectionne « "+name+" »"+(downloaded?" dans Téléchargements. Vérifie que le fichier est bien présent.":"."),
+    [{label:"Ouvrir Google Drive",icon:"cloud",cls:"primary",href:DRIVE_URL}],"","Fermer");
+}
 function saveToDevice(json, base){
   const name=base+".json";
   downloadBlob(new Blob([json],{type:"application/json"}), name);
-  sheet("Fichier enregistré", `« ${name} » est dans le dossier Téléchargements de cet appareil. Pour le mettre sur Drive : ouvre Drive, touche « + » puis « Importer », et choisis ce fichier.`,
-    [{ label:"Ouvrir Google Drive", cls:"primary", icon:"cloud", href:DRIVE_URL }], "", "Fermer");
+  driveHelp(name,true);
 }
-// La sauvegarde est préparée d'abord, puis l'envoi part d'un appui direct sur le bouton :
-// Android n'ouvre la liste des applis (Drive, mail…) que dans ce cas.
-function shareJSON(json, base){
-  const file=shareableFile(json, base), size=fmtSize(new Blob([json]).size);
-  const acts=[];
-  if(file) acts.push({ label:"Envoyer vers Drive", cls:"primary", icon:"cloud", fn:()=>{
-    navigator.share({files:[file]}).catch(e=>{ if(e && e.name==="AbortError") return; saveToDevice(json, base); });
-  } });
-  acts.push({ label:"Enregistrer sur cet appareil", cls:file?"":"primary", icon:"download", fn:()=>saveToDevice(json, base) });
-  sheet("Sauvegarde prête", file
-    ? `${size}. Touche « Envoyer vers Drive » : la liste des applis s'ouvre, choisis « Drive » puis « Enregistrer ».`
-    : `${size}. Cet appareil ne propose pas l'envoi direct vers une appli : enregistre le fichier, puis dépose-le dans Drive.`, acts);
+// Le menu Android demande parfois un nouvel appui après préparation d'une grande sauvegarde.
+function sendToDrive(file,fallback){
+  const show=()=>sheet("Prêt à partager",file.name+" · "+fmtSize(file.size)+". Choisis Drive, puis Enregistrer.",[
+    {label:"Partager avec Drive",icon:"share",cls:"primary",fn:()=>send(false)},
+    {label:"Importer manuellement",fn:fallback}
+  ]);
+  const send=retry=>{
+    try{
+      navigator.share({files:[file]}).catch(err=>{
+        if(err?.name==="AbortError") return;
+        if(retry && err?.name==="NotAllowedError") show(); else fallback();
+      });
+    }catch(e){ fallback(); }
+  };
+  if(navigator.userActivation && !navigator.userActivation.isActive) show();
+  else send(true);
 }
+function shareJSON(json,base){
+  const file=shareableFile(json,base);
+  const fallback=()=>saveToDevice(json,base);
+  if(file) sendToDrive(file,fallback);
+  else sheet("Enregistrer sur Drive","Le partage de fichiers n’est pas disponible ici. Télécharge d’abord la sauvegarde ("+fmtSize(new Blob([json]).size)+"), puis importe-la dans Drive.",[
+    {label:"Télécharger la sauvegarde",icon:"download",cls:"primary",fn:fallback},
+    {label:"Ouvrir Drive",icon:"cloud",href:DRIVE_URL}
+  ]);
+}
+$("#fileDrivePDF").onchange=e=>{
+  const file=e.target.files[0]; e.target.value="";
+  if(!file) return;
+  if(!/\.pdf$/i.test(file.name)){ toast("Choisis un fichier PDF."); return; }
+  const manual=()=>driveHelp(file.name);
+  if(navigator.share && navigator.canShare?.({files:[file]})) sendToDrive(file,manual);
+  else manual();
+};
 function shareEDL(st){ st = st || state; return shareJSON(JSON.stringify(st), edlName(st)); }
 async function shareAll(){
   try{
     const {edls,lgs}=await dbAll();
     if(!edls.length && !lgs.length){ toast("Rien à sauvegarder pour l'instant."); return; }
     const full=[];
-    for(const e of edls){ try{ full.push((await loadEDL(e.id)).st); }catch(err){} }
+    for(const e of edls) full.push((await loadEDL(e.id)).st);
     await shareJSON(JSON.stringify({edlPack:1, date:today(), logements:lgs, edls:full}), "EDL-sauvegarde-complete-"+today());
   }catch(e){ toast("Sauvegarde impossible."); }
 }
 function convertToSortie(d){
   normalizeEDL(d);
+  d.entreeId=d.id;
   const dEntree=d.date;
   d.mode="sortie";
   d.date=today();
   d.refEntree = dEntree ? frDate(dEntree) : "";
   d.sections.forEach(s=>s.groupes.forEach(g=>g.items.forEach(it=>{
+    it.origine=detailsOf(it);
     it.etatSortie=""; it.obs="";
     it.qteSortie=it.qteEntree;                       // le compte de sortie part de celui de l'entrée
     it.photosEntree=(it.photosEntree||[]).concat(it.photos||[]); it.photos=[];   // photos d'entrée conservées pour comparaison sur place
   })));
   d.compteurs.forEach(c=>{ c.releveSortie=""; c.photosEntree=(c.photosEntree||[]).concat(c.photos||[]); c.photos=[]; });
+  d.photosGenEntree=d.photosGen||[]; d.reprisesEntree=d.reprises||[];
   d.notes=""; d.reserves=""; d.restitCles={}; d.restitDate=""; d.adresseRestit=""; d.photosGen=[];
+  for(const entry of [...d.compteurs,...d.sections.flatMap(s=>s.groupes.flatMap(g=>g.items))]){
+    if(entry.reprises) entry.reprisesEntree=entry.reprises;
+    delete entry.reprises;
+  }
+  delete d.reprises;
   d.sig={bailleur:null,locataire:null};
   (d.coLocataires||[]).forEach(c=>{ c.sig=null; });
   d.inter=false;
@@ -1391,6 +1783,7 @@ async function importEDLs(edls, lgs){
   return {nE,nL,skip};
 }
 async function importFile(file){
+  if(file.type==="application/pdf" || /\.pdf$/i.test(file.name)){ toast("Pour rouvrir un dossier, choisis la sauvegarde JSON et non le PDF."); return; }
   let d;
   try{ d=JSON.parse(await file.text()); }catch(e){ toast("Fichier illisible."); return; }
   const pack = d && d.edlPack;
@@ -1419,6 +1812,24 @@ async function migrateOldDraft(){
    ============================================================ */
 function nbLines(n){ let s=""; for(let i=0;i<n;i++) s+="<div></div>"; return `<div class="lignes">${s}</div>`; }
 function etatTxt(e,n){ return e ? esc(e)+(n?` (${esc(n)})`:"") : ""; }
+
+// Petits groupes pour que chaque rangée d'images puisse tenir sur une page A4.
+function reportPhotos(owner,name,cols,entry=false){
+  const arr=cols ? (entry?owner.photosEntree:owner.photos) : (entry?owner.photosGenEntree:owner.photosGen);
+  if(!arr?.length) return "";
+  const dates=(entry?owner.reprisesEntree:owner.reprises)||[];
+  const lab=entry?"Entrée":modeLabel(state);
+  let html="";
+  for(let n=0;n<arr.length;n+=4){
+    const caption=`<span class="ph-lab">${lab} · ${esc(name)}</span>`;
+    const images=arr.slice(n,n+4).map((photo,j)=>{
+      const when=dates[n+j];
+      return `<span class="shot"><img class="${entry?"ph-e":""}" loading="eager" src="${esc(photo)}" alt="Photo ${n+j+1}">${when?"Reprise de la sortie du "+esc(when):""}</span>`;
+    }).join("");
+    html+=cols?`<tr class="photo-row"><td colspan="${cols}">${caption}${images}</td></tr>`:`<div class="gen-photos">${caption}${images}</div>`;
+  }
+  return html;
+}
 
 function sigRowsHTML(s){
   const cell = (titre, nom, sig) => `<b>${titre}</b><br>${nom}<br><span style="font-size:9px;">Mention « lu et approuvé »</span><br>${sig?`<img src="${sig}">`:""}`;
@@ -1454,13 +1865,8 @@ function buildReport(){
     html += `<h2>Compteurs</h2><table><tr><th style="width:16%">Compteur</th><th style="width:22%">Relevé entrée</th>${sortie?`<th style="width:22%">${inter?"Relevé du jour":"Relevé sortie"}</th>`:""}<th>Informations</th></tr>`;
     s.compteurs.forEach(c=>{
       html += `<tr><td>${esc(c.nom)}</td><td class="c-entree">${esc(c.releveEntree)}</td>${sortie?`<td>${esc(c.releveSortie)||"Index : __________"}</td>`:""}<td>${esc(c.infos).replace(/\n/g,"<br>")}</td></tr>`;
-      const ps=c.photos||[], pe=sortie?(c.photosEntree||[]):[];
-      if(ps.length || pe.length){
-        let ph="";
-        if(pe.length) ph += `<span class="ph-lab">Photos entrée :</span>` + pe.map(p=>`<img class="ph-e" src="${p}">`).join("");
-        if(ps.length) ph += (pe.length?`<br><span class="ph-lab">Photos sortie :</span>`:`<span class="ph-lab">Photos :</span>`) + ps.map(p=>`<img src="${p}">`).join("");
-        html += `<tr class="photo-row"><td colspan="${sortie?4:3}">${ph}</td></tr>`;
-      }
+      if(sortie) html+=reportPhotos(c,c.nom,4,true);
+      html+=reportPhotos(c,c.nom,sortie?4:3);
     });
     html += `</table>`;
   }
@@ -1473,45 +1879,47 @@ function buildReport(){
   const qv = v => hasQ(v) ? v : "—";
 
   s.sections.forEach(sec=>{
-    const items = sec.groupes.flatMap(g=>g.items);
+    const items = sec.groupes.flatMap(activeItems);
     if(!items.length) return;
     html += `<h2>${esc(sec.titre)}</h2><table>${colE}`;
     sec.groupes.forEach(g=>{
-      if(!g.items.length) return;
+      if(!activeItems(g).length) return;
       if(g.titre) html += `<tr><td class="grp-row" colspan="${colspan}">${esc(g.titre)}</td></tr>`;
-      g.items.forEach(it=>{
-        const ps = it.photos||[], pe = it.photosEntree||[];
+      activeItems(g).forEach(it=>{
+        const description=[it.marque,it.desc].filter(Boolean).map(esc).join("<br>");
         if(sortie){
           const mq = manqueTxt(it);
-          const obsCell = [mq?`<b>${mq}</b>`:"", surplusTxt(it), it.obs?esc(it.obs):"", it.obsEntree?`<i>Entrée : ${esc(it.obsEntree)}</i>`:""].filter(Boolean).join("<br>");
+          const obsCell = [changedEquipment(it)?"À l’entrée · "+esc(equipmentTitle(it.origine)):"",esc(it.motif),mq?`<b>${mq}</b>`:"", surplusTxt(it), it.obs?esc(it.obs):"", it.obsEntree?`<i>Entrée : ${esc(it.obsEntree)}</i>`:""].filter(Boolean).join("<br>");
           const qCell = hasQ(it.qteEntree) || hasQ(it.qteSortie) ? `${qv(it.qteEntree)} / ${qv(it.qteSortie)}` : "";
-          html += `<tr class="${isDeg(it)?"deg":""}"><td>${esc(it.nom)}</td><td style="text-align:center">${qCell}</td><td>${esc(it.desc)}</td><td class="c-entree">${etatTxt(it.etatEntree,it.noteEntree)}</td><td class="etat-sortie">${esc(it.etatSortie)}</td><td>${obsCell}</td></tr>`;
-          const showE = isDeg(it) && pe.length;
-          if(ps.length || showE){
-            let ph="";
-            if(showE) ph += `<span class="ph-lab">Photos entrée :</span>` + pe.map(p=>`<img class="ph-e" src="${p}">`).join("");
-            if(ps.length) ph += (showE?`<br><span class="ph-lab">Photos sortie :</span>`:`<span class="ph-lab">Photos :</span>`) + ps.map(p=>`<img src="${p}">`).join("");
-            html += `<tr class="photo-row"><td colspan="${colspan}">${ph}</td></tr>`;
-          }
+          html += `<tr class="${isDeg(it)?"deg":""}"><td>${esc(it.nom)}</td><td style="text-align:center">${qCell}</td><td>${description}</td><td class="c-entree">${etatTxt(it.etatEntree,it.noteEntree)}</td><td class="etat-sortie">${esc(exitState(it))}</td><td>${obsCell}</td></tr>`;
+          html+=reportPhotos(it,it.origine?.nom||it.nom,colspan,true);
+          html+=reportPhotos(it,it.nom,colspan);
         }else{
-          html += `<tr><td>${esc(it.nom)}</td><td style="text-align:center">${hasQ(it.qteEntree)?it.qteEntree:""}</td><td>${esc(it.desc)}</td><td>${etatTxt(it.etatEntree,it.noteEntree)}</td><td>${it.obsEntree?esc(it.obsEntree):""}</td></tr>`;
-          if(ps.length) html += `<tr class="photo-row"><td colspan="${colspan}"><span class="ph-lab">Photos :</span>${ps.map(p=>`<img src="${p}">`).join("")}</td></tr>`;
+          html += `<tr><td>${esc(it.nom)}</td><td style="text-align:center">${hasQ(it.qteEntree)?it.qteEntree:""}</td><td>${description}</td><td>${etatTxt(it.etatEntree,it.noteEntree)}</td><td>${it.obsEntree?esc(it.obsEntree):""}</td></tr>`;
+          html+=reportPhotos(it,it.nom,colspan);
         }
       });
     });
     html += `</table>`;
   });
 
-  // Synthèse dégradations (sortie)
   if(sortie){
-    const degs=[];
-    s.sections.forEach(sec=>sec.groupes.forEach(g=>g.items.forEach(it=>{ if(isDeg(it)) degs.push({sec,g,it}); })));
-    html += `<h2>Synthèse des dégradations constatées</h2>`;
-    if(degs.length){
-      html += `<table class="deg-list"><tr><th style="width:24%">Localisation</th><th style="width:22%">Élément</th><th style="width:12%">Entrée</th><th style="width:12%">${inter?"Constaté":"Sortie"}</th><th>Observations</th></tr>`;
-      degs.forEach(d=>{ html += `<tr class="deg"><td>${esc(d.sec.titre)}${d.g.titre?" › "+esc(d.g.titre):""}</td><td>${esc(d.it.nom)}</td><td>${esc(d.it.etatEntree||"—")}${hasQ(d.it.qteEntree)?` · qté ${d.it.qteEntree}`:""}</td><td class="etat-sortie">${[esc(d.it.etatSortie), hasQ(d.it.qteSortie)?`qté ${d.it.qteSortie}`:""].filter(Boolean).join(" · ")}</td><td>${[manqueTxt(d.it)?`<b>${manqueTxt(d.it)}</b>`:"", esc(d.it.obs)].filter(Boolean).join("<br>")}</td></tr>`; });
-      html += `</table>`;
-    } else html += `<p class="legal">Aucune dégradation excédant l'usure normale n'a été constatée.</p>`;
+    const c=compareInventory(s);
+    html += `<h2>Comparaison de l’inventaire avec l’entrée</h2><p>${c.label} · ${c.detail}</p>`;
+    if(c.rows.length){
+      html += `<table class="deg-list"><tr><th>Localisation</th><th>Élément</th><th>Écart ou point à vérifier</th></tr>`;
+      for(const {place,it,reason} of c.rows){
+        html+=`<tr class="${isDeg(it)?"deg":""}"><td>${esc(place)}</td><td>${esc(it.nom)}</td><td>${esc(reason)}${it.obs?"<br>"+esc(it.obs):""}</td></tr>`;
+      }
+      html+="</table>";
+    }
+    if(c.corrections.length){
+      html+="<h2>Rectifications de l’entrée · hors manquants</h2><ul>";
+      for(const {place,it} of c.corrections){
+        html+=`<li>${esc(place)} · ${esc(equipmentTitle(it.origine||it))}${hasQ(it.qteEntree)?" × "+it.qteEntree:""} — ${esc(it.rectification)}</li>`;
+      }
+      html+="</ul>";
+    }
   }
 
   // Notes / réserves
@@ -1520,7 +1928,7 @@ function buildReport(){
 
   if(sortie && !inter){
     const cleSec = s.sections.find(x=>x.titre.toLowerCase().includes("clé"));
-    const cleItems = cleSec?cleSec.groupes.flatMap(g=>g.items):[];
+    const cleItems = cleSec?cleSec.groupes.flatMap(activeItems):[];
     html += `<h2>Restitution des clés</h2>`;
     cleItems.forEach(it=>{ html += `<p class="checkline">${s.restitCles[it.id]?"☑":"☐"} ${esc(it.nom)}${qteCle(it)}${it.desc?` (${esc(it.desc)})`:""}</p>`; });
     html += `<p class="checkline">Date de restitution effective : ${frDate(s.restitDate)}</p>`;
@@ -1528,8 +1936,10 @@ function buildReport(){
   }
 
   // Vues générales
-  if((s.photosGen||[]).length){
-    html += `<h2>Vues générales</h2><div class="gen-photos">${s.photosGen.map(p=>`<img src="${p}">`).join("")}</div>`;
+  if(s.photosGen?.length || (sortie && s.photosGenEntree?.length)){
+    html+="<h2>Vues générales</h2>";
+    if(sortie) html+=reportPhotos(s,"Vue générale",0,true);
+    html+=reportPhotos(s,"Vue générale",0);
   }
 
   // Légende + rappels
@@ -1552,19 +1962,47 @@ function buildReport(){
     <table class="sig-table">${sigRowsHTML(s)}</table>`;
   $("#report").innerHTML = html;
 }
-function printPDF(){
-  buildReport();
-  const t=document.title;
-  document.title=edlName(state);
-  window.print();
-  setTimeout(()=>{ document.title=t; },800);
+let preparingPDF=false;
+async function printPDF(){
+  if(preparingPDF) return;
+  const st=state, t=document.title, button=$('[data-act="print"]');
+  preparingPDF=true;
+  if(button) button.disabled=true;
+  try{
+    await flushSave();
+    if(st!==state) return;
+    buildReport();
+    const images=Array.from($("#report").querySelectorAll("img"));
+    if(images.length) toast("Préparation du PDF avec les photos…");
+    const ready=await Promise.all(images.map(async img=>{
+      if(!img.complete) await new Promise(resolve=>{ img.onload=img.onerror=resolve; });
+      if(!img.naturalWidth) return false;
+      try{ if(img.decode) await img.decode(); }catch(e){ return false; }
+      return true;
+    }));
+    if(st!==state) return;
+    const failed=ready.filter(x=>!x).length;
+    if(failed){
+      sheet("Images indisponibles",failed+" image(s) ou signature(s) illisible(s). Vérifie les photos et signatures avant de relancer le PDF.",[], "", "Fermer");
+      return;
+    }
+    if(dirty){ toast("Le dossier a changé. Relance le PDF."); return; }
+    $("#toast").classList.remove("show");
+    document.title=edlName(st);
+    window.print();
+  }catch(e){ toast("Impossible de préparer le PDF. Réessaie."); }
+  finally{
+    preparingPDF=false;
+    if(button) button.disabled=false;
+    setTimeout(()=>{ document.title=t; },800);
+  }
 }
 
 /* ============================================================
    ÉVÉNEMENTS
    ============================================================ */
 // actions qui modifient l'état des lieux : refusées tant qu'il est signé
-const LOCKED_ACTS = new Set(["etat","qte","photo","photo-gen","photo-cpt","lb-del","annot","add-item","del-item","add-grp","del-grp","add-sec","del-sec",
+const LOCKED_ACTS = new Set(["edit-item","restore-item","lb-replace","etat","qte","photo","photo-gen","photo-cpt","lb-del","annot","add-item","del-item","add-grp","del-grp","add-sec","del-sec",
   "add-compteur","del-compteur","add-coloc","del-coloc","bulk","edit-toggle","obs-open"]);
 document.addEventListener("focusin", e=>{
   const el=e.target;
@@ -1582,6 +2020,33 @@ function lbArray(){   // liste de photos montrée par la visionneuse
   if(lb.kind==="cpt"){ const c=state.compteurs.find(x=>x.id===lb.itemId); return c ? c.photos : null; }
   return null;
 }
+function changePhoto(next){
+  if(isLocked()) return;
+  const arr=lbArray();
+  if(!arr?.[lb.idx]) return;
+  const owner=lb.kind==="gen"?state:lb.kind==="cpt"?state.compteurs.find(c=>c.id===lb.itemId):findItem(lb.itemId).it;
+  if(next){
+    arr[lb.idx]=next;
+    if(owner.reprises) owner.reprises[lb.idx]=null;
+  }else{
+    arr.splice(lb.idx,1);
+    if(owner.reprises) owner.reprises.splice(lb.idx,1);
+  }
+  if(lb.kind==="item") rerenderItem(lb.itemId);
+  else if(lb.kind==="cpt") renderInfos();
+  else renderCloture();
+  $("#lightbox").classList.add("hidden");
+  scheduleSave(); flushSave(); navSync();
+}
+let replacing=null;
+$("#fileReplace").onchange=async e=>{
+  const file=e.target.files[0], target=replacing; e.target.value="";
+  if(!file || !target) return;
+  try{
+    const data=await compressImage(file);
+    if(target===lb && shown("#lightbox") && !isLocked()) changePhoto(data);
+  }catch(e){ toast("Photo illisible. La précédente a été gardée."); }
+};
 function annotOpen(){
   const arr=lbArray(); if(!arr || !arr[lb.idx]) return;
   const img=new Image();
@@ -1623,19 +2088,33 @@ document.addEventListener("click", e=>{
   const act=el.dataset.act, id=el.dataset.id;
   if(act==="unlock" || (LOCKED_ACTS.has(act) && isLocked())){ lockSheet(); return; }
   switch(act){
+    case "feedback": feedbackSheet(id); break;
+    case "edit-item": editEquipment(id); break;
+    case "restore-item": {
+      const f=findItem(id); if(!f) break;
+      delete f.it.rectification; scheduleSave(); renderTab(); toast("Élément rétabli."); break;
+    }
+    case "compare-go": {
+      const f=findItem(id); if(!f) break;
+      curSec=f.sec.id; editing=false; setTab("inventaire");
+      try{ sessionStorage.setItem(SEC_KEY,curSec); }catch(e){}
+      const card=Array.from(document.querySelectorAll(".item")).find(c=>c.dataset.item===id);
+      if(card) card.scrollIntoView({block:"center"}); break;
+    }
     case "back": goHome(); break;
     case "import": $("#fileJson").click(); break;
+    case "share-pdf": $("#fileDrivePDF").click(); break;
     case "open": openById(id); break;
     case "edl-more": edlMore(id); break;
     case "lg-add": lgForm(null); break;
     case "lg-more": lgMore(id); break;
-    case "lg-entree": { const l=findLg(id); if(l) openState(edlFromLogement(l,"entree"), new Map(), false, true); break; }
+    case "lg-entree": { const l=findLg(id); if(l) startEntry(l); break; }
     case "lg-sortie": lgSortie(id); break;
     case "share-all": shareAll(); break;
     case "sheet-close": if(el.id==="sheet" && e.target!==el) break; closeSheet(); break;
     case "sheet-do": { const a=sheetActs[+el.dataset.idx]; if(!a) break; if(!a.keep) closeSheet(); a.fn(); break; }
 
-    case "qte": { buzz(); const f=findItem(id); if(!f) break; const it=f.it, k=fieldQte(), floor = state.mode==="sortie" && hasQ(it.qteEntree) ? 0 : 1;
+    case "qte": { buzz(); const f=findItem(id); if(!f) break; const it=f.it, k=fieldQte(), floor = state.mode==="sortie" ? 0 : 1;
       let v = hasQ(it[k]) ? it[k] + (+el.dataset.d) : 1;            // sous le plancher : on retire la quantité (ou on reste à 0 à la sortie)
       it[k] = v<floor ? (floor===0 ? 0 : "") : Math.min(v, 999);
       rerenderItem(id); scheduleSave(); break; }
@@ -1655,7 +2134,7 @@ document.addEventListener("click", e=>{
     case "next-todo": { const s=state.sections.find(x=>{ const {t,f}=secStats(x); return f<t; });
       if(!s){ toast("Tous les éléments sont renseignés."); break; }
       curSec=s.id; try{ sessionStorage.setItem(SEC_KEY, s.id); }catch(e){} editing=false; setTab("inventaire");
-      setTimeout(()=>{ const k=fieldEtat(), it=s.groupes.flatMap(g=>g.items).find(i=>!i[k]), c=it && document.querySelector(`[data-item="${it.id}"]`);
+      setTimeout(()=>{ const it=s.groupes.flatMap(activeItems).find(i=>!itemDone(i,state.mode)), c=it && document.querySelector(`[data-item="${it.id}"]`);
         if(c) c.scrollIntoView({block:"center", behavior:"smooth"}); }, 80);
       break; }
     case "go": if(id){ curSec=id; try{ sessionStorage.setItem(SEC_KEY, id); }catch(e){} } editing=false; setTab(el.dataset.to); break;
@@ -1664,29 +2143,26 @@ document.addEventListener("click", e=>{
     case "photo": photoTarget=id; dirty=true; $("#filePhoto").click(); flushSave(); break;
     case "photo-gen": photoTarget="__gen"; dirty=true; $("#filePhoto").click(); flushSave(); break;
     case "photo-cpt": photoTarget="c:"+id; dirty=true; $("#filePhoto").click(); flushSave(); break;
-    case "lb": case "lbe": case "lbg": case "lbc": case "lbce": {
-      const kind={lb:"item", lbe:"entree", lbg:"gen", lbc:"cpt", lbce:"entree"}[act];
+    case "lb": case "lbe": case "lbg": case "lbge": case "lbc": case "lbce": {
+      const kind={lb:"item", lbe:"entree", lbg:"gen", lbge:"entree", lbc:"cpt", lbce:"entree"}[act];
       lb={kind, itemId:id||null, idx:+el.dataset.idx};
       $("#lbImg").src=el.src;
+      $("#lbCaption").textContent=el.dataset.from?"Photo reprise de la sortie du "+el.dataset.from:"";
+      $("#lbCaption").classList.toggle("hidden",!el.dataset.from);
+      $("#lbReplace").classList.toggle("hidden", kind==="entree");
       $("#lbDel").classList.toggle("hidden", kind==="entree");
       $("#lbAnnot").classList.toggle("hidden", kind==="entree");
       $("#lightbox").classList.remove("hidden"); break; }
     case "lb-close": if(el.id==="lightbox" && e.target!==el) break; $("#lightbox").classList.add("hidden"); break;
-    case "lb-del": {
-      if(lb.kind==="item"){ const f=findItem(lb.itemId); if(f){ f.it.photos.splice(lb.idx,1); rerenderItem(lb.itemId); } }
-      else if(lb.kind==="gen"){ (state.photosGen||[]).splice(lb.idx,1); if(tab==="cloture") renderCloture(); }
-      else if(lb.kind==="cpt"){ const c=state.compteurs.find(x=>x.id===lb.itemId); if(c){ c.photos.splice(lb.idx,1); if(tab==="infos") renderInfos(); } }
-      scheduleSave(); $("#lightbox").classList.add("hidden"); break; }
+    case "lb-replace": replacing=lb; flushSave(); $("#fileReplace").click(); break;
+    case "lb-del": ask("Supprimer cette photo ?", "Seul le dossier en cours sera modifié.", "Supprimer", ()=>changePhoto(null)); break;
 
     case "add-item": { for(const s of state.sections){ const g=s.groupes.find(x=>x.id===id); if(g){ g.items.push(I("")); renderInventaire(); updateProgress(); scheduleSave();
         const last=document.querySelector(`[data-grp="${id}"] .item:last-of-type input.nom`); if(last) last.focus(); break; } } break; }
-    case "del-item": { const f=findItem(id); if(!f) break; const it=f.it;
-      const go=()=>{ const g=findItem(id); if(g){ g.grp.items.splice(g.idx,1); renderInventaire(); updateProgress(); scheduleSave(); } };
-      if(!it.nom.trim() && !it.etatEntree && !it.etatSortie && !it.photos.length) go();       // ligne vide : pas de question
-      else ask("Supprimer cet élément ?", `« ${it.nom||"Sans nom"} » sera retiré de cette pièce${it.photos.length?" avec ses photos":""}.`, "Supprimer", go);
-      break; }
+    case "del-item": removeEquipment(id); break;
     case "add-grp": { const s=state.sections.find(x=>x.id===id); if(s){ s.groupes.push(G("Nouvelle catégorie",[])); renderInventaire(); scheduleSave(); } break; }
     case "del-grp": { for(const s of state.sections){ const gi=s.groupes.findIndex(x=>x.id===id); if(gi>-1){ const g=s.groupes[gi];
+        if(state.mode==="sortie" && g.items.some(i=>i.origine)){ toast("Cette catégorie figure à l’entrée. Rectifie les éléments un par un."); break; }
         const go=()=>{ const i=s.groupes.indexOf(g); if(i>-1){ s.groupes.splice(i,1); renderInventaire(); updateProgress(); scheduleSave(); } };
         if(!g.items.length) go();
         else ask("Supprimer cette catégorie ?", `« ${g.titre||"Sans titre"} » et ses ${g.items.length} élément${g.items.length>1?"s":""} seront retirés.`, "Supprimer", go);
@@ -1694,6 +2170,7 @@ document.addEventListener("click", e=>{
     case "add-sec": { const s=S("Nouvelle pièce",[G("",[])]); state.sections.push(s); curSec=s.id; editing=true; renderTab(); window.scrollTo(0,0); scheduleSave();
         const ti=$(".sec-head input.sec-title"); if(ti){ ti.focus(); ti.select(); } break; }
     case "del-sec": { const si=state.sections.findIndex(x=>x.id===id); if(si>-1){ const s=state.sections[si]; const n=s.groupes.reduce((a,g)=>a+g.items.length,0);
+        if(state.mode==="sortie" && s.groupes.some(g=>g.items.some(i=>i.origine))){ toast("Cette pièce figure à l’entrée. Rectifie les éléments un par un."); break; }
         ask("Supprimer cette pièce ?", `« ${s.titre||"Sans titre"} » et ses ${n} élément${n>1?"s":""} seront retirés de cet état des lieux.`, "Supprimer", ()=>{
           const i=state.sections.indexOf(s); if(i<0) return;
           state.sections.splice(i,1); const nb=state.sections[i]||state.sections[i-1];
@@ -1727,6 +2204,7 @@ document.addEventListener("click", e=>{
 
 document.addEventListener("input", e=>{
   const el=e.target;
+  if(isLocked() && el.closest("#app")) return;
   if(el.dataset.path){ // chemins simples a.b
     const parts=el.dataset.path.split("."); let o=state;
     for(let i=0;i<parts.length-1;i++) o=o[parts[i]];
@@ -1750,7 +2228,7 @@ document.addEventListener("input", e=>{
 
 document.addEventListener("change", e=>{
   const el=e.target;
-  if(el.dataset.qid){ const f=findItem(el.dataset.qid); if(f) el.value=f.it[fieldQte()]; return; }   // champ laissé vide : on remet le dernier nombre
+  if(el.dataset.qid){ const f=findItem(el.dataset.qid); if(f) el.value=f.it[fieldQte()]; return; }
   if(el.dataset.restit!==undefined && el.type==="checkbox"){ state.restitCles[el.dataset.restit]=el.checked; scheduleSave(); }
 });
 
